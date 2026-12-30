@@ -44,7 +44,8 @@ await recipe('cake:nutella:pastry',4,[['Cream cheese',1200],['Nutella',400]]);aw
 // customer
 async function customer(name,o){const p=await page(o);await p.goto(URL0);await p.waitForFunction(()=>document.querySelector('#base-redvelvet').disabled);
  assert.equal(await p.isChecked('#base-blueberry'),true,'sold out choice moves on');
- await p.evaluate(()=>document.querySelector('#send').scrollIntoView());await p.click('#send');await said(p,/Add something/);
+ assert.equal(await p.isVisible('#form'),false,'no form for an empty box');assert(await p.isVisible('#empty'));assert(await p.isDisabled('[data-k="cookie:redvelvet:"]'),'sold out on the menu');
+ await p.click('[data-k="cookie:coconut:"]');await p.waitForFunction(()=>document.querySelector('#count').textContent==='1');assert.equal(await p.textContent('#total'),'₹50');assert(await p.isVisible('#form'));await p.click('#items button[data-d="-1"]');assert.equal(await p.isVisible('#form'),false);
  await p.click('label:has(#flavour-nutella)');await p.click('label:has(#size-pastry)');await p.click('#cadd');await p.waitForFunction(()=>document.querySelector('#count').textContent==='1');
  await p.click('label:has(#base-brookie)');for(const a of['cheese','white','darkc','nuts'])await p.click(`label:has(#addon-${a})`);await p.click('#kadd');await p.click('#more');await p.click('#padd');await p.waitForFunction(()=>document.querySelector('#count').textContent==='3');
  await p.click('#items li:first-child button[data-d="1"]');assert.equal(await p.textContent('#total'),'₹870');
