@@ -7,6 +7,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/private/owner).data.uid == request.auth.uid;
     }
 
+    // Customers with a username have an email on this address, which nobody can receive mail on.
+    function ownsName(name) {
+      return request.auth != null && request.auth.token.email == name + '@login.bees-subtly-sweet.web.app';
+    }
+    function text(v, most) { return v is string && v.size() <= most; }
+
     // One seller. The first person with the one-time setup code becomes the owner; after that nobody can.
     match /private/owner {
       allow get: if isOwner();
@@ -16,6 +22,56 @@ service cloud.firestore {
         && hashing.sha256(request.resource.data.code).toHexString().lower() == 'eb9142c176086e8b1b03915407645c0deb7a5a48702aaf071e94024b0526ea52';
     }
     match /private/payment { allow read, write: if isOwner(); }
+
+    // Ingredients, recipes, notes about customers and what each finished order used. Only the owner.
+    match /kitchen/{id} { allow read, write: if isOwner(); }
+    match /usage/{id} { allow read, write: if isOwner(); }
+    match /crm/{phone} { allow read, write: if isOwner(); }
+
+    // A customer's saved details.
+    match /customers/{uid} {
+      allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'address', 'area', 'username'])
+        && text(request.resource.data.name, 60) && request.resource.data.name.size() > 0
+        && text(request.resource.data.phone, 10) && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && text(request.resource.data.address, 300) && text(request.resource.data.area, 80) && text(request.resource.data.username, 20);
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    // Password reset with a secret question. The question is public. The locked password is only given to someone who has
+    // just sent the right answer (as a hash), and tries allows 5 answers a day for each username.
+    match /recover/{name} {
+      allow get: if true;
+      allow create, update: if ownsName(name) && request.resource.data.keys().hasOnly(['question', 'salt'])
+        && text(request.resource.data.question, 120) && text(request.resource.data.salt, 64);
+      allow delete: if ownsName(name);
+    }
+    match /recoverkey/{name} {
+      allow get: if get(/databases/$(database)/documents/guesses/$(name)).data.guess == resource.data.id
+        && get(/databases/$(database)/documents/guesses/$(name)).data.at > request.time - duration.value(2, 'm');
+      allow create, update: if ownsName(name) && request.resource.data.keys().hasOnly(['id', 'box'])
+        && text(request.resource.data.id, 64) && text(request.resource.data.box, 400);
+      allow delete: if ownsName(name);
+    }
+    match /tries/{name} {
+      allow get: if true;
+      allow create: if firstTry() && exists(/databases/$(database)/documents/recover/$(name));
+      allow update: if (resource.data.first < request.time - duration.value(1, 'd') && firstTry())
+        || (request.resource.data.keys().hasOnly(['n', 'first', 'at']) && resource.data.n < 5
+          && request.resource.data.n == resource.data.n + 1 && request.resource.data.first == resource.data.first && request.resource.data.at == request.time);
+      allow delete: if ownsName(name);
+      function firstTry() {
+        return request.resource.data.keys().hasOnly(['n', 'first', 'at']) && request.resource.data.n == 1
+          && request.resource.data.first == request.time && request.resource.data.at == request.time;
+      }
+    }
+    match /guesses/{name} {
+      allow create, update: if request.resource.data.keys().hasOnly(['guess', 'at']) && request.resource.data.at == request.time
+        && request.resource.data.guess is string && request.resource.data.guess.size() == 64
+        && getAfter(/databases/$(database)/documents/tries/$(name)).data.at == request.time;
+      allow delete: if ownsName(name);
+    }
 
     // Open or paused, closed dates, sold out items. The shop page reads this.
     match /shop/settings {
@@ -37,10 +93,11 @@ service cloud.firestore {
         && d.created == request.time;
     }
 
-    // Full order with the customer's details. Customers can add one; only the owner can see it.
+    // Full order with the customer's details. Customers can add one. Only the owner, and the customer if they were logged in, can see it.
     match /orders/{id} {
       allow create: if id.matches('^[2-9A-Z]{20}$')
-        && request.resource.data.keys().hasOnly(['items', 'total', 'date', 'slot', 'mode', 'created', 'name', 'phone', 'address', 'area', 'note'])
+        && request.resource.data.keys().hasOnly(['items', 'total', 'date', 'slot', 'mode', 'created', 'name', 'phone', 'address', 'area', 'note', 'uid'])
+        && (!('uid' in request.resource.data) || (request.auth != null && request.resource.data.uid == request.auth.uid))
         && basics(request.resource.data)
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
         && request.resource.data.phone is string && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
@@ -49,7 +106,13 @@ service cloud.firestore {
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
         && shopTakes(request.resource.data.date)
         && existsAfter(/databases/$(database)/documents/track/$(id));
-      allow read, update, delete: if isOwner();
+      allow read: if isOwner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      // An order placed without a login can be added to the account that has the same phone number.
+      allow update: if isOwner()
+        || (request.auth != null && !('uid' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/customers/$(request.auth.uid)).data.phone == resource.data.phone);
+      allow delete: if isOwner();
     }
 
     // What the customer sees on their order page: no name, phone or address. The id is a secret link.

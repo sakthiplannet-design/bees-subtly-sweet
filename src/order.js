@@ -27,7 +27,8 @@ ${o.status==='confirmed'&&!o.paidClaim?`<section class="pay"><p class="amount">$
 <p class="help" role="status">${esc(note)}</p>
 ${o.status!=='new'||o.cancelAsked?`<a class="line" href="${esc(wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`:''}
 ${['new','confirmed'].includes(o.status)?o.cancelAsked?'<p class="notice">You asked to cancel this order. We’ll confirm soon.</p>':sure?'<div class="ask"><p>Cancel this order?</p><button class="add dark" data-do="cancel">Yes, cancel it</button><button class="line" data-do="keep">Keep my order</button></div>':'<button class="line" data-do="ask">Cancel this order</button>':''}
-${['done','declined','cancelled'].includes(o.status)?'<a class="add wa" href="./#cheesecakes">Order again</a>':''}`}
+${['done','declined','cancelled'].includes(o.status)?'<button class="add wa" data-do="again">Order this again</button>':''}
+<p class="help"><a href="account.html${K.wasIn()?'':'#new'}">${K.wasIn()?'See all my orders':'Create a login to keep all your orders in one place'}</a></p>`}
 async function load(){clearTimeout(timer);const me=id;
  try{const n=await K.get('track/'+me);if(me!==id)return;if(!n){page.innerHTML='<h1>We can’t find this order</h1><p class="sub">Check that you opened the whole link, or message us on WhatsApp.</p><a class="add wa" href="./">See the menu</a>';return}
   const now=JSON.stringify(n);if(now!==last){last=now;o=n;draw()}}
@@ -35,6 +36,7 @@ async function load(){clearTimeout(timer);const me=id;
  if(!document.hidden&&!(o&&['done','declined','cancelled'].includes(o.status)))timer=setTimeout(load,12000)}
 async function change(f){try{if(await K.commit([K.change('track/'+id,f)])!==200)throw 0;note=''}catch{note='That didn’t go through. Check your internet and try again.'}last='';await load()}
 page.addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b)return;const a=b.dataset.do;
+ if(a==='again'){K.again(o.items);location.href='./#order';return}
  if(a==='copy'){try{await navigator.clipboard.writeText(o.upi);b.textContent='Copied'}catch{b.textContent='Press and hold the UPI ID to copy it'}return}
  if(a==='ask'||a==='keep'){sure=a==='ask';draw();return}
  b.disabled=true;sure=false;await change(a==='paid'?{paidClaim:true}:{cancelAsked:true})});

@@ -2,9 +2,12 @@
 (()=>{
 const M=window.BEES,EMU=window.BEES_EMU,by=(a,i)=>a.find(x=>x.id===i),rs=n=>'₹'+Number(n).toLocaleString('en-IN');
 const root=`projects/${M.db.project}/databases/(default)/documents`,base=EMU?`http://${EMU.firestore}/v1/`:'https://firestore.googleapis.com/v1/';
-const enc=v=>typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(v)}:{stringValue:v};
+const enc=v=>typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(v)}:v&&v.time?{timestampValue:v.time}:{stringValue:v};
 const dec=v=>'arrayValue'in v?(v.arrayValue.values||[]).map(dec):'integerValue'in v?Number(v.integerValue):Object.values(v)[0];
 const fields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
+const flat=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]));
+// K.token is set once a customer is logged in, so the database knows whose request it is
+const head=async(h={})=>{const t=KIT.token?await KIT.token():'';return t?{...h,Authorization:'Bearer '+t}:h};
 const wait=()=>AbortSignal.timeout?AbortSignal.timeout(15000):undefined;
 const slots=[{id:'any',name:'Any time'},{id:'morning',name:'Morning'},{id:'afternoon',name:'Afternoon'},{id:'evening',name:'Evening'}];
 const modes=[{id:'delivery',name:'Deliver it'},{id:'pickup',name:'I’ll pick it up'}];
@@ -28,11 +31,18 @@ const KIT={rs,item,slots,modes,add,
  link:id=>new URL('order.html#'+id,location.href).href,
  orderText:(o,id)=>[`Hi Bee’s! ${id?`I placed order ${KIT.code(id)}`:'I’d like to order'}:`,...KIT.lines(o.items).map(i=>`${i.q} x ${i.n}${i.d?` (${i.d})`:''}: ${rs(i.q*i.p)}`),`Total before delivery: ${rs(o.total)}`,`For: ${KIT.day(o.date)}${KIT.slot(o.slot)?', '+KIT.slot(o.slot):''}${o.mode==='pickup'?' (pick up)':''}`,
   ...(o.name?[`Name: ${o.name}`,`Phone: ${o.phone}`]:[]),...(o.address&&o.mode==='delivery'?[`Address: ${o.address}, ${o.area}`]:[]),...(o.note?[`Note: ${o.note}`]:[]),...(id?[KIT.link(id)]:[])].join('\n'),
- async get(path){const r=await fetch(`${base}${root}/${path}?key=${M.db.key}`,{cache:'no-store',signal:wait()});if(r.status===404)return null;if(!r.ok)throw r.status;const f=(await r.json()).fields||{};return Object.fromEntries(Object.entries(f).map(([k,v])=>[k,dec(v)]))},
+ async get(path){const r=await fetch(`${base}${root}/${path}?key=${M.db.key}`,{cache:'no-store',signal:wait(),headers:await head()});if(r.status===404)return null;if(!r.ok)throw r.status;return flat(await r.json())},
+ async myOrders(uid){const r=await fetch(`${base}${root}:runQuery?key=${M.db.key}`,{method:'POST',signal:wait(),headers:await head({'Content-Type':'application/json'}),body:JSON.stringify({structuredQuery:{from:[{collectionId:'orders'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:uid}}},limit:200}})});if(!r.ok)throw r.status;
+  return(await r.json()).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),...flat(x.document)}))},
+ put:(path,o,times=[],bump='')=>({update:{name:`${root}/${path}`,fields:fields(o)},updateTransforms:[...times.map(t=>({fieldPath:t,setToServerValue:'REQUEST_TIME'})),...(bump?[{fieldPath:bump,increment:{integerValue:'1'}}]:[])]}),
+ drop:path=>({delete:`${root}/${path}`}),
  create:(path,o)=>({update:{name:`${root}/${path}`,fields:fields(o)},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}),
  change:(path,o)=>({update:{name:`${root}/${path}`,fields:fields(o)},updateMask:{fieldPaths:Object.keys(o)},currentDocument:{exists:true}}),
- commit:async writes=>(await fetch(`${base}${root}:commit?key=${M.db.key}`,{method:'POST',signal:wait(),headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})})).status,
+ commit:async writes=>(await fetch(`${base}${root}:commit?key=${M.db.key}`,{method:'POST',signal:wait(),headers:await head({'Content-Type':'application/json'}),body:JSON.stringify({writes})})).status,
  mine:()=>{try{return JSON.parse(localStorage.getItem('bees-orders')).filter(i=>/^[2-9A-Z]{20}$/.test(i))}catch{return[]}},
- remember:id=>{try{localStorage.setItem('bees-orders',JSON.stringify([id,...KIT.mine().filter(i=>i!==id)].slice(0,10)))}catch{}}};
+ remember:id=>{try{localStorage.setItem('bees-orders',JSON.stringify([id,...KIT.mine().filter(i=>i!==id)].slice(0,10)))}catch{}},
+ // puts the items of an earlier order back in the box, at today's prices
+ again:s=>{let b={};try{b=JSON.parse(localStorage.getItem('bees-box'))||{}}catch{}const box=Array.isArray(b.box)?b.box:[];for(const i of KIT.lines(s))if(item(i.k)&&i.q>0){const h=box.find(x=>x.k===i.k);h?h.q=Math.min(50,h.q+i.q):box.push({k:i.k,q:Math.min(50,i.q)})}try{localStorage.setItem('bees-box',JSON.stringify({...b,box}))}catch{}},
+ wasIn:()=>{try{return localStorage.getItem('bees-in')==='1'}catch{return false}}};
 window.KIT=KIT;
 })();

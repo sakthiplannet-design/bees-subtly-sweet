@@ -155,15 +155,21 @@ function applyShop(s){shop={...K.defaults(),...s};
 const loadShop=()=>K.get('shop/settings').then(s=>applyShop(s||{})).catch(()=>{});
 let tryId='',tryBody='';
 function fail(q,text){$('#said').textContent=text;const f=$(q);if(f.matches('input,textarea')){f.setAttribute('aria-invalid','true');f.focus()}else f.scrollIntoView()}
+/* the order is already saved when this opens; WhatsApp is only an extra nudge */
+function sent(id,wa){const d=$('#sent'),go='order.html#'+id;$('#sentid').textContent=K.code(id);$('#sentwa').href=wa;$('#sentgo').href=go;$('#sentme').hidden=!!K.uid;
+ $('#sentwa').onclick=()=>setTimeout(()=>{location.href=go},600);d.oncancel=e=>{e.preventDefault();location.href=go};d.showModal()}
+/* logged in customers: fill in what they saved, and put the order in their account */
+let ME=null;
+if(K.wasIn())ME=import(new URL('me.js',document.baseURI)).then(m=>m.default).then(p=>{if(!p)return;$('#me span').textContent='My orders';$('#me').setAttribute('aria-label','My orders');for(const[k,f]of[['who','name'],['phone','phone'],['address','address'],['area','area']])if(!S[k]&&p[f]){S[k]=p[f];$('#'+k).value=p[f]}keep()}).catch(()=>{});
 async function place(){for(const k of FIELDS)$('#'+k).removeAttribute('aria-invalid');$('#direct').hidden=true;
  let m=missing();if(m)return fail(...m);const b=$('#send');b.disabled=true;b.textContent='Placing your order';$('#said').textContent='';
- try{await loadShop();b.disabled=true;m=missing();if(m)return fail(...m);
-  const del=S.mode==='delivery',o={items:JSON.stringify(S.box.map(i=>({k:i.k,q:i.q,p:K.item(i.k).p}))),total:sum(),date:S.when,slot:S.slot,mode:S.mode},who={name:S.who.trim(),phone:K.phone(S.phone),address:del?S.address.trim():'',area:del?S.area.trim():'',note:S.note.trim()};
+ try{await Promise.all([loadShop(),ME]);b.disabled=true;m=missing();if(m)return fail(...m);
+  const del=S.mode==='delivery',o={items:JSON.stringify(S.box.map(i=>({k:i.k,q:i.q,p:K.item(i.k).p}))),total:sum(),date:S.when,slot:S.slot,mode:S.mode},who={name:S.who.trim(),phone:K.phone(S.phone),address:del?S.address.trim():'',area:del?S.area.trim():'',note:S.note.trim(),...(K.uid?{uid:K.uid}:{})};
   // the same order keeps its id, so a retry after a lost connection can't place it twice
   const body=JSON.stringify([o,who]);if(body!==tryBody){tryBody=body;tryId=K.newId()}
   const r=await K.commit([K.create('orders/'+tryId,{...o,...who}),K.create('track/'+tryId,{...o,status:'new'})]);
   if(r!==200&&r!==409){if(r===403){await loadShop();m=missing();if(m)return fail(...m)}throw r}
-  K.remember(tryId);S.box=[];S.note='';keep();location.href='order.html#'+tryId}
+  const text=K.wa(M.whatsapp,K.orderText({...o,...who},tryId));K.remember(tryId);S.box=[];S.note='';tryBody='';drawBox();sent(tryId,text)}
  catch{$('#said').textContent='Your order wasn’t placed. Check your internet and try again.';$('#direct').hidden=false;$('#direct').href=K.wa(M.whatsapp,K.orderText({items:JSON.stringify(S.box.map(i=>({k:i.k,q:i.q,p:K.item(i.k).p}))),total:sum(),date:S.when,slot:S.slot,mode:S.mode,name:S.who,phone:K.phone(S.phone),address:S.address,area:S.area,note:S.note}))}
  finally{b.disabled=!shop.open;b.textContent='Place order'}}
 function put(k,btn){const h=S.box.find(i=>i.k===k);h?h.q=Math.min(50,h.q+1):S.box.push({k,q:1});carry(btn,drawBox)}

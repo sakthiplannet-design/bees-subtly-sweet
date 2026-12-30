@@ -6,6 +6,7 @@ window.BEES = {
   pickup: false,       // true lets customers choose to collect the order
   areas: '',           // delivery areas to show under the form, for example 'Adyar, Velachery and Guindy'
   fssai: '',           // FSSAI registration number, shown at the bottom of the page
+  google: false,       // true shows Continue with Google on the login page, once it is turned on in Firebase
   // Firebase database for orders. This key is meant to be public; firestore.rules decides what it can do.
   db: {project: 'bees-subtly-sweet', key: 'AIzaSyC32BgpfSvfdRPoH6esoU8f8jid-bxtgbo'},
   cheesecakes: {

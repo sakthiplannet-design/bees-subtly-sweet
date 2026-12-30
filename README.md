@@ -25,3 +25,9 @@ firebase deploy
 ```
 
 Use the real web address in the build command once it is connected.
+
+## Customer logins and the owner's dashboard
+
+- `account/` is the customer login (`account.html`): a username and password, or Google once `google: true` is set in `src/settings.js` and Google is turned on in Firebase. The secret question reset is explained in `account/secret.js` and limited by `firestore.rules`.
+- `seller/` is the owner's dashboard (`seller.html`): orders, baking list, stock, recipes, customers and sales. `seller/kitchen.js` does the ingredient sums.
+- Collections: `orders`, `track`, `customers`, `crm` (owner's notes), `kitchen/main` (ingredients and recipes), `usage` (stock used by finished orders), `recover`, `recoverkey`, `tries`, `guesses` (password reset).
