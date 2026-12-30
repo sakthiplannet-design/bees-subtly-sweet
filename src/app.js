@@ -42,18 +42,17 @@ function pour(cv){
   g.uniform2f(u.r,w,h);g.uniform1f(u.p,p);g.uniform1f(u.t,t);g.uniform1f(u.gl,gl);g.uniform3fv(u.c,rgb);g.drawArrays(g.TRIANGLES,0,3)}}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
-/* ---------- hero: bee trail, then the pour follows the scroll ---------- */
-const hero=$('#hero'),macro=$('#macro'),mimg=$('#macro img'),cap=$('#macro .cap'),plate=$('.plate');
-const hp=pour($('#pour')),CH=hex('#2E140C');let eased=0;
-const tp=$('#tp'),hb=$('#hb');let born=performance.now(),L=0;
-function path(){const w=innerWidth,b=plate.offsetTop,ph=plate.offsetHeight,px=plate.offsetLeft+plate.offsetWidth*.52,py=b+ph*.12;
- const s=Math.min(w,900);
- tp.setAttribute('d',`M${w*.62} -30C${w*1.02} ${b*.2} ${w*.98} ${b*.5} ${w*.8} ${b*.52}S${w*.62} ${b*.3} ${w*.78} ${b*.3}S${w*1.0} ${b*.72} ${px} ${py}`);L=tp.getTotalLength()}
-function trail(now){const k=calm.matches?1:ss(400,2900,now-born),l=L*k,a=tp.getPointAtLength(l),b=tp.getPointAtLength(Math.min(L,l+2));
- const bob=k>=1&&!calm.matches?Math.sin(now/420)*4:0,left=k<1&&b.x<a.x;
- hb.setAttribute('transform',`translate(${a.x} ${a.y+bob}) scale(${left?-1:1} 1) translate(-32 -36)`);
- // reveal dots only behind the bee
- const n=Math.floor(l/11);tp.style.strokeDasharray=n>0?Array(n).fill('.1 10.9').join(' ')+` 0 ${L+99}`:`0 ${L+99}`}
+/* ---------- film: each clip plays once when it comes into view and rests on its last frame ---------- */
+const hero=$('#hero'),macro=$('#macro'),mimg=$('#macro img'),cap=$('#macro .cap'),bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
+function film(v,last){if(still){v.removeAttribute('preload');v.poster=last;v.preload='none';return}
+ let went=false;new IntersectionObserver(([e])=>{if(e.isIntersecting&&!went){went=true;v.play().catch(()=>{went=false})}else if(!e.isIntersecting&&!v.ended&&!v.paused)v.pause(),went=false},{threshold:.35}).observe(v)}
+film($('#pourclip'),'img/pour-last.webp');film($('#cookieclip'),'img/cookie-last.webp');
+const again=()=>{const v=$('#pourclip');v.currentTime=0;v.play().catch(()=>{})};$('#again').onclick=again;$('#again').hidden=still;$('#pourclip').addEventListener('click',()=>{if($('#pourclip').ended)again()});
+let mx=0,my=0,ex=0,ey=0;if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function drift(now,y){ex+=(mx-ex)*.06;ey+=(my-ey)*.06;bits.forEach((b,i)=>{const d=1+(i*7%5)*.45,t=now/1000;b.style.transform=`translate3d(${ex*-38*d+Math.sin(t*.5+i*2)*7}px,${ey*-30*d-y*.09*d+Math.sin(t*.7+i)*10}px,0) rotate(${Math.sin(t*.3+i*1.7)*16+y*.05*(i%2?-1:1)}deg)`})}
+/* on touch screens the food lifts when its card reaches the middle of the screen; with a mouse, on hover (style.css) */
+if(!calm.matches){const o=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('up',e.isIntersecting)),{rootMargin:'-22% 0px -30% 0px',threshold:.4});if(matchMedia('(hover:none)').matches)document.querySelectorAll('.item').forEach(i=>o.observe(i))}
+for(const a of document.querySelectorAll('.item'))a.addEventListener('click',()=>{const i=document.getElementById(a.dataset.pick);if(i&&!i.disabled&&!i.checked){i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}))}});
 
 /* ---------- cheesecakes ---------- */
 const M=window.BEES,FL=M.cheesecakes.flavours,SZ=M.cheesecakes.sizes,BS=M.cookies,AD=M.addons,CO=M.popcorn.coats,PP=M.popcorn.pricePer100g;
@@ -145,6 +144,7 @@ function missing(){if(!shop.open)return['#paused','We’re not taking orders rig
  if(S.mode==='delivery'){if(S.address.trim().length<6)return['#address','Enter your full address.'];if(!/[1-9]\d{2}\s?\d{3}\b/.test(S.area))return['#area','Enter your area and 6-digit pincode.']}}
 function applyShop(s){shop={...K.defaults(),...s};
  for(const[box,pre]of[['#flavs','cake'],['#bases','cookie'],['#adds','add'],['#coats','pop']])for(const i of document.querySelectorAll(box+' input')){const o=shop.soldOut.includes(pre+':'+i.value);i.disabled=o;i.parentNode.classList.toggle('out',o);if(o&&i.type==='checkbox')i.checked=false}
+ for(const a of document.querySelectorAll('.item')){const o=document.getElementById(a.dataset.pick).disabled;a.classList.toggle('gone',o)}
  for(const[box,btn]of[['#flavs','#cadd'],['#bases','#kadd'],['#coats','#padd']]){const now=$(box+' :checked');if(now&&now.disabled){const n=$(box+' input:not(:disabled)');if(n){n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}))}}
   const none=!$(box+' input:not(:disabled)');$(btn).disabled=none;$(btn).textContent=none?'Sold out':'Add to box'}
  const a=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);if(a.join()!==S.adds.join()){S.adds=a;setCookie('adds')}
@@ -196,17 +196,13 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  $('#form').addEventListener('submit',e=>{e.preventDefault();place()});
  const mine=K.mine();if(mine.length){$('#mine').hidden=false;$('#mine').innerHTML=`<a href="order.html#${mine[0]}">See your last order, ${K.code(mine[0])}</a>`}
  if(M.fssai){$('#fssai').hidden=false;$('#fssai').textContent='FSSAI registration '+M.fssai}
- china();setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});path();requestAnimationFrame(loop)}
+ china();setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
 
-const loadLate=()=>{path();if(seen){size();fill()}};
-let lw=innerWidth;addEventListener('resize',()=>{path();if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});addEventListener('load',path);
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});
 function loop(now){const vh=innerHeight,y=scrollY;
- const hr=hero.offsetHeight-vh,goal=calm.matches?0:clamp((y-vh*.02)/(hr*.94||1));
- eased+=(goal-eased)*.14;if(Math.abs(goal-eased)<.0004)eased=goal;
- if(y<hero.offsetHeight){if(eased<.75)trail(now);if(hp)hp(eased,now/1000,CH,1-ss(.82,.98,eased));else if(eased>.02)$('#pour').style.background=`linear-gradient(#2E140C ${eased*120}%,transparent ${eased*120}%)`;
-  plate.style.translate=`0 ${eased*-3}vh`}
- const m=clamp((y+vh*.25-macro.offsetTop)/(vh*.95));if(y+vh>macro.offsetTop&&y<macro.offsetTop+macro.offsetHeight&&!calm.matches){mimg.style.opacity=ss(0,.4,m);mimg.style.transform=`scale(${1+1.5*(1-ss(0,1,m))})`;cap.style.opacity=ss(.6,.95,m)}
+ if(y<vh*1.1&&!calm.matches)drift(now,y);
+ const m=clamp((y+vh*.75-macro.offsetTop)/(vh*1.35));if(y+vh>macro.offsetTop&&y<macro.offsetTop+macro.offsetHeight&&!calm.matches){mimg.style.opacity=ss(0,.22,m);mimg.style.transform=`scale(${1+1.5*(1-ss(0,1,m))})`;cap.style.opacity=ss(.6,.95,m)}
  document.body.classList.toggle('quiet',$('#order').getBoundingClientRect().top<vh*.35);
  sauce(now);balls();requestAnimationFrame(loop)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);

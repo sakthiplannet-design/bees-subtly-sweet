@@ -7,10 +7,10 @@
 <!--live-head-->
 <meta name="claude:search" content="Bee's Subtly Sweet bakery website, test version with WhatsApp ordering">
 <meta name="description" content="Baked New York cheesecakes from ₹185, millet cookies from ₹50 and popcorn cookies, home made in Chennai. Build your box and order online.">
-<meta name="theme-color" content="#23607F">
+<meta name="theme-color" content="#EDD6C4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/g.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/slice.webp" as="image">
+<link rel="preload" href="img/pour-first.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,25 +25,34 @@
 
 <header id="bar">
 <a href="#top" class="brand">Bee’s Subtly Sweet</a>
-<nav aria-label="Sections"><a href="#cheesecakes">Cheesecakes</a><a href="#cookies">Millet cookies</a><a href="#popcorn">Popcorn cookies</a></nav>
+<nav aria-label="Sections"><a href="#menu">Menu</a><a href="#cheesecakes">Cheesecakes</a><a href="#cookies">Millet cookies</a><a href="#popcorn">Popcorn cookies</a></nav>
 <a href="#order" class="box" id="box"><span>Your box</span><b id="count">0</b></a>
 </header>
 
 <main id="top">
 <section class="hero" id="hero">
-<div class="pin">
-<h1><span>Bee’s</span><span>Subtly</span><span>Sweet</span></h1>
-<p class="lead">Cheesecakes, millet cookies and popcorn cookies, home made in Chennai.</p>
-<svg id="trail" aria-hidden="true"><path id="tp" fill="none"/><use href="#bee" id="hb" width="64" height="48"/></svg>
-<img class="plate" src="img/slice.webp" width="1100" height="657" alt="A slice of chocolate-topped cheesecake on a rose china plate">
-<p class="hint">Scroll to pour the chocolate</p>
-<canvas id="pour" aria-hidden="true"></canvas>
-</div>
+<div class="film"><video id="pourclip" muted playsinline preload="auto" poster="img/pour-first.webp" width="1080" height="1890" aria-label="Melted chocolate pours over a cheesecake slice on a rose china plate"><source src="video/pour.mp4" type="video/mp4"></video></div>
+<div class="float" aria-hidden="true"><img class="p1" src="img/f-choc.webp" width="260" height="260" alt=""><img class="p2" src="img/f-shard.webp" width="260" height="260" alt=""><img class="p3" src="img/f-hazel.webp" width="260" height="260" alt=""><img class="p4" src="img/f-white.webp" width="260" height="260" alt=""><img class="p5" src="img/f-choc.webp" width="260" height="260" alt=""></div>
+<div class="say"><h1>Bee’s Subtly Sweet</h1>
+<p class="lead">Baked cheesecakes, millet cookies and popcorn cookies, home made in Chennai.</p>
+<p class="go"><a class="add" href="#menu">See the menu</a><button id="again" class="again">Pour again</button></p></div>
+</section>
+
+<section class="menu" id="menu">
+<div class="wrap"><h2>What are you craving?</h2>
+<div class="grid">
+<a class="item t1" href="#cheesecakes" data-pick="flavour-dark"><span class="shot"><img class="bit b1" src="img/f-choc.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-shard.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-choc.webp" width="260" height="260" alt=""><img class="food" src="img/m-dark.webp" width="800" height="548" loading="lazy" alt="Dark chocolate cheesecake covered in chocolate shavings"></span><b>Dark chocolate cheesecake</b><span class="from">from ₹185</span></a>
+<a class="item t2" href="#cheesecakes" data-pick="flavour-biscoff"><span class="shot"><img class="bit b1" src="img/f-white.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-hazel.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-white.webp" width="260" height="260" alt=""><img class="food" src="img/m-biscoff.webp" width="800" height="548" loading="lazy" alt="Lotus Biscoff cheesecake with caramel biscuit sauce and crumbs"></span><b>Lotus Biscoff cheesecake</b><span class="from">from ₹185</span></a>
+<a class="item t3 left" href="#cookies" data-pick="base-redvelvet"><span class="shot"><img class="bit b1" src="img/f-white.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-shard.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-white.webp" width="260" height="260" alt=""><img class="food" src="img/m-velvet.webp" width="800" height="548" loading="lazy" alt="Red velvet millet cookies with white chocolate drizzle"></span><b>Red velvet cookie</b><span class="from">from ₹50</span></a>
+<a class="item t4 right" href="#cookies" data-pick="base-blueberry"><span class="shot"><img class="bit b1" src="img/f-berry.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-berry.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-white.webp" width="260" height="260" alt=""><img class="food" src="img/m-blueberry.webp" width="800" height="548" loading="lazy" alt="Blueberry millet cookie with white chocolate and nuts"></span><b>Blueberry cookie</b><span class="from">from ₹50</span></a>
+<a class="item t5 left" href="#cookies" data-pick="base-coconut"><span class="shot"><img class="bit b1" src="img/f-white.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-hazel.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-white.webp" width="260" height="260" alt=""><img class="food" src="img/m-coconut.webp" width="800" height="548" loading="lazy" alt="Coconut millet cookie with white chocolate"></span><b>Coconut cookie</b><span class="from">from ₹50</span></a>
+<a class="item t6 right" href="#popcorn" data-pick="coat-dark"><span class="shot"><img class="bit b1" src="img/f-choc.webp" width="260" height="260" alt=""><img class="bit b2" src="img/f-shard.webp" width="260" height="260" alt=""><img class="bit b3" src="img/f-hazel.webp" width="260" height="260" alt=""><img class="food" src="img/m-popcorn.webp" width="800" height="548" loading="lazy" alt="Tray of popcorn cookies half dipped in dark chocolate"></span><b>Popcorn cookies</b><span class="from">₹190 for 100g</span></a>
+</div></div>
 </section>
 
 <section class="macro" id="macro">
 <div class="pin">
-<img src="img/pour.webp" width="1080" height="1928" alt="Glossy chocolate running down the side of a cheesecake">
+<img src="img/pour.webp" width="1080" height="1928" loading="lazy" alt="Glossy chocolate running down the side of a cheesecake">
 <div class="cap"><h2>Baked New York cheesecake that melts in every bite</h2></div>
 </div>
 </section>
@@ -61,10 +70,9 @@
 </div>
 </section>
 
-<section class="real" aria-label="Photos of our millet cookies">
-<figure class="cloth"><img src="img/real-velvet.webp" width="900" height="535" loading="lazy" alt="Two red velvet millet cookies with white chocolate drizzle on a rose china plate"><figcaption>Red velvet</figcaption></figure>
-<figure><img src="img/real-blueberry.webp" width="900" height="1117" loading="lazy" alt="Blueberry millet cookie with white chocolate and nuts"><figcaption>Blueberry, with white chocolate and nuts</figcaption></figure>
-<figure><img src="img/cookies.webp" width="1700" height="956" loading="lazy" alt="Two coconut millet cookies, one with white chocolate and one with dark chocolate curls"><figcaption>Coconut, with white or dark chocolate</figcaption></figure>
+<section class="ribbon" id="ribbon">
+<h2>Millet cookies, topped the way you like</h2>
+<video id="cookieclip" muted playsinline preload="none" poster="img/cookie-first.webp" width="1080" height="1890" aria-label="White chocolate and coconut fall onto millet cookies"><source src="video/cookie.mp4" type="video/mp4"></video>
 </section>
 
 <section class="build" id="cookies">
