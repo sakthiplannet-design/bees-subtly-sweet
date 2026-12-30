@@ -33,6 +33,8 @@ await has(s,'.view',/No new orders/);console.log('seller login ok');
 const x=await page(phone);await x.goto(URL0+'seller.html#setup='+(code||'nope'));await x.fill('#email','other@example.com');await x.fill('#pass','test-pass-2');await x.click('form .add');await has(x,'h1',/can’t see orders/);await x.context().close();
 await s.click('[data-tab=shop]');await s.fill('#noticeDays','2');await s.fill('#upi','bees@okbank');await s.fill('#upiName','Bees');await s.fill('#areas','Adyar and Guindy');await s.click('[data-do=save]');await said(s,/Saved/);
 await s.fill('#shutday',day(4));await s.click('[data-do=shut]');await said(s,/closed/);await s.check('#sold-cookie-redvelvet',{force:true});await said(s,/Saved/);await shot(s,'shop',1);await wide(s);await s.click('[data-tab=orders]');console.log('shop settings ok');
+// an order from the first version can be deleted, and nothing else
+assert.equal(await commit([set('orders/BS-TEST22',{items:'TEST ORDER',total:185,date:day(5),area:'Test',name:'Old',note:''})],'owner'),200);await has(s,'.view',/first test version/);assert.equal(await s.locator('[data-do=accept]').count(),0);await shot(s,'old',1);await s.click('#o-BS-TEST22 [data-do=erase]');await said(s,/deleted/);assert.equal(await s.locator('.card').count(),0);
 // customer
 async function customer(name,o){const p=await page(o);await p.goto(URL0);await p.waitForFunction(()=>document.querySelector('#base-redvelvet').disabled);
  assert.equal(await p.isChecked('#base-blueberry'),true,'sold out choice moves on');

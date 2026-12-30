@@ -14,6 +14,7 @@ const draft = {}, open = {}, closedStates = ['done', 'declined', 'cancelled'];
 
 /* ---------- login ---------- */
 const mistakes = {'auth/invalid-credential': 'That email or password isn’t right.', 'auth/email-already-in-use': 'This email already has a login. Use "I already have a login".', 'auth/weak-password': 'Use a password with at least 8 characters.', 'auth/invalid-email': 'Check the email address.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.', 'auth/network-request-failed': 'No internet. Try again when you’re connected.', 'permission-denied': 'This setup link has already been used, or it isn’t complete.'};
+const problem = x => { console.error(x); return !navigator.onLine || x.code === 'unavailable' ? 'That didn’t save. Check your internet and try again.' : x.code === 'not-found' ? 'This order was changed or deleted somewhere else. Reload the page.' : x.code === 'permission-denied' ? 'That didn’t save because this login isn’t allowed to. Log out and in again.' : mistakes[x.code] || `That didn’t save (${x.code || x.message}). Reload the page and try again.`; };
 let fresh = !!setup;
 function login() {
   app.innerHTML = `<form class="login" data-form="login"><h1>${fresh ? 'Create your seller login' : 'Your orders'}</h1>
@@ -71,7 +72,9 @@ function arrived() {
 }
 
 /* ---------- orders ---------- */
-const st = id => tracks[id]?.status || 'new', due = id => (orders[id].total || 0) + (tracks[id]?.delivery || 0);
+// Orders saved before customers had an order page. They have no phone number or status, so they can only be deleted.
+const isOld = id => !/^[2-9A-Z]{20}$/.test(id);
+const st = id => isOld(id) ? 'old' : tracks[id]?.status || 'new', due = id => (orders[id].total || 0) + (tracks[id]?.delivery || 0);
 const ago = t => { const m = t ? Math.round((Date.now() - t.toMillis()) / 6e4) : 0; return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + (m < 2160 ? ' day ago' : ' days ago'); };
 function message(id) {
   const o = orders[id], t = tracks[id] || {}, hi = `Hi ${o.name}! `, d = K.day(o.date) + (K.slot(o.slot) ? ', ' + K.slot(o.slot) : ''), c = K.code(id), see = '\n\nYour order: ' + K.link(id);
@@ -109,6 +112,7 @@ ${open[id] === 'edit' ? `<div class="sub">${closedStates.includes(s) ? '' : `<la
 ${{confirmed: 1, paid: 1, ready: 1, done: 1, declined: 1, cancelled: 1}[s] ? `<button class="line" data-do="back" data-id="${id}">Move back one step</button>` : ''}${['confirmed', 'paid', 'ready'].includes(s) ? `<button class="line" data-do="to" data-to="cancelled" data-id="${id}">Cancel this order</button>` : ''}
 ${open['del' + id] ? `<button class="add dark" data-do="erase" data-id="${id}">Delete it and the customer’s details</button>` : `<button class="line" data-do="sure" data-id="${id}">Delete order</button>`}</div>` : ''}</article>`;
 }
+const oldCard = id => `<article class="card" id="o-${id}"><header><h3>${esc(orders[id].name || 'Order')}</h3><span>${esc(id)}, ${ago(orders[id].created)}</span></header><p>${esc(orders[id].items)}</p><button class="line" data-do="erase" data-id="${esc(id)}">Delete</button></article>`;
 function ordersView() {
   const ids = Object.keys(orders), when = id => orders[id].created?.toMillis() || 0;
   const fresh = ids.filter(i => st(i) === 'new').sort((a, b) => when(a) - when(b)), live = ids.filter(i => ['confirmed', 'paid', 'ready'].includes(st(i))).sort((a, b) => String(orders[a].date).localeCompare(orders[b].date) || when(a) - when(b)), old = ids.filter(i => closedStates.includes(st(i))).sort((a, b) => when(b) - when(a));
@@ -116,6 +120,7 @@ function ordersView() {
   return `${canAlert() ? '' : '<p class="notice">Get a sound and a notification for new orders while this page is open. <button class="line" data-do="alerts">Turn on alerts</button></p>'}
 <h2>New${fresh.length ? ` (${fresh.length})` : ''}</h2>${fresh.map(card).join('') || '<p>No new orders. They appear here by themselves.</p>'}
 <h2>In progress</h2>${live.map(card).join('') || '<p>Orders you accept move here, soonest date first.</p>'}
+${ids.some(isOld) ? `<h2>From the first test version</h2><p>These have no phone number, so they can’t be accepted. You can delete them.</p>${ids.filter(isOld).map(oldCard).join('')}` : ''}
 ${old.length ? `<details ${open.old ? 'open' : ''}><summary data-do="old">Finished (${old.length})</summary>${old.slice(0, 60).map(card).join('')}</details>` : ''}`;
 }
 function bakeView() {
@@ -180,7 +185,7 @@ const acts = {
 app.addEventListener('click', async e => {
   const b = e.target.closest('[data-do]'); if (!b || busy) return; const a = b.dataset.do; if (a === 'old') e.preventDefault();
   let focus; busy = true; if (b.matches('button')) b.disabled = true;
-  try { focus = await acts[a]({...b.dataset}); } catch (x) { said = mistakes[x.code] || 'That didn’t save. Check your internet and try again.'; }
+  try { focus = await acts[a]({...b.dataset}); } catch (x) { said = problem(x); }
   busy = false; if (a === 'retry' || a === 'out') return;
   if (owner) render(); else { const v = document.querySelector('#email')?.value; login(); if (v) document.querySelector('#email').value = v; }
   if (focus) document.getElementById(focus)?.focus(); if (said && a !== 'told') document.querySelector('#said')?.scrollIntoView({block: 'nearest'});
@@ -188,7 +193,7 @@ app.addEventListener('click', async e => {
 app.addEventListener('input', e => { const k = e.target.dataset.draft; if (k) draft[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('change', async e => {
   const {sold} = e.target.dataset, pick = 'pickup' in e.target.dataset; if (!sold && !pick) return;
-  try { await settings(pick ? {pickup: e.target.checked} : {soldOut: e.target.checked ? [...new Set([...shop.soldOut, sold])] : shop.soldOut.filter(x => x !== sold)}); said = 'Saved. The website uses it now.'; } catch { said = 'That didn’t save. Check your internet and try again.'; }
+  try { await settings(pick ? {pickup: e.target.checked} : {soldOut: e.target.checked ? [...new Set([...shop.soldOut, sold])] : shop.soldOut.filter(x => x !== sold)}); said = 'Saved. The website uses it now.'; } catch (x) { said = problem(x); }
   render();
 });
 app.addEventListener('submit', async e => {
