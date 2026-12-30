@@ -10,10 +10,10 @@ window.BEES = {
   db: {project: 'bees-subtly-sweet', key: 'AIzaSyC32BgpfSvfdRPoH6esoU8f8jid-bxtgbo'},
   cheesecakes: {
     flavours: [
-      {id: 'dark', name: 'Dark chocolate', sauce: '#2E140C', text: '#FEF9E6', photo: 'img/dark.webp'},
-      {id: 'biscoff', name: 'Lotus Biscoff', sauce: '#9A4B16', text: '#FEF9E6', photo: 'img/biscoff.webp'},
-      {id: 'nutella', name: 'Nutella', sauce: '#5B2A18', text: '#FEF9E6', drawing: 'img/cake-nutella.webp'},
-      {id: 'plain', name: 'Plain', sauce: '#EBCF8E', text: '#33231A', drawing: 'img/cake-plain.webp'},
+      {id: 'dark', name: 'Dark chocolate', sauce: '#F6CDB7', text: '#3A160E', photo: 'img/dark.webp'},
+      {id: 'biscoff', name: 'Lotus Biscoff', sauce: '#F8CB85', text: '#3A160E', photo: 'img/biscoff.webp'},
+      {id: 'nutella', name: 'Nutella', sauce: '#EDC3A0', text: '#3A160E', drawing: 'img/cake-nutella.webp'},
+      {id: 'plain', name: 'Plain', sauce: '#FBE6AE', text: '#3A160E', drawing: 'img/cake-plain.webp'},
     ],
     sizes: [{id: 'bento', name: 'Bento cake', price: 300}, {id: 'pastry', name: 'Pastry', price: 185}],
   },

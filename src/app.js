@@ -43,7 +43,7 @@ function pour(cv){
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
 /* ---------- film: each clip plays once when it comes into view and rests on its last frame ---------- */
-const hero=$('#hero'),macro=$('#macro'),mimg=$('#macro img'),cap=$('#macro .cap'),bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
+const hero=$('#hero'),duo=$('#duo'),ta=$('.ta'),tb=$('.tb'),fall=[...document.querySelectorAll('.fall img')],bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
 function film(v,last){if(still){v.removeAttribute('preload');v.poster=last;v.preload='none';return}
  let went=false;new IntersectionObserver(([e])=>{if(e.isIntersecting&&!went){went=true;v.play().catch(()=>{went=false})}else if(!e.isIntersecting&&!v.ended&&!v.paused)v.pause(),went=false},{threshold:.35}).observe(v)}
 film($('#pourclip'),'img/pour-last.webp');film($('#cookieclip'),'img/cookie-last.webp');
@@ -199,10 +199,13 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  china();setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
 
-let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});
+let lastY=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});
 function loop(now){const vh=innerHeight,y=scrollY;
  if(y<vh*1.1&&!calm.matches)drift(now,y);
- const m=clamp((y+vh*.75-macro.offsetTop)/(vh*1.35));if(y+vh>macro.offsetTop&&y<macro.offsetTop+macro.offsetHeight&&!calm.matches){mimg.style.opacity=ss(0,.22,m);mimg.style.transform=`scale(${1+1.5*(1-ss(0,1,m))})`;cap.style.opacity=ss(.6,.95,m)}
+ const dt=duo.offsetTop,dh=duo.offsetHeight;if(y+vh>dt&&y<dt+dh&&!calm.matches){const q=1-Math.pow(1-clamp((y+vh*.85-dt)/(dh*.8)),3),o=1-q,c=(y+vh/2-dt-dh/2)/vh,t=now/1000;
+  ta.style.transform=`translate3d(${-60*o}%,${10*o-c*3}%,0) rotate(${-28*o-3}deg)`;tb.style.transform=`translate3d(${60*o}%,${10*o+c*3}%,0) rotate(${26*o+3}deg)`;
+  fall.forEach((b,i)=>{b.style.transform=`translate3d(0,${c*(-160-i*70)+Math.sin(t*.8+i*2)*9}px,0) rotate(${c*(i%2?90:-110)+i*40+Math.sin(t*.5+i)*8}deg)`})}
+ if(Math.abs(y-lastY)>6){document.body.classList.toggle('down',y>lastY&&y>vh*.5);lastY=y}
  document.body.classList.toggle('quiet',$('#order').getBoundingClientRect().top<vh*.35);
  sauce(now);balls();requestAnimationFrame(loop)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);

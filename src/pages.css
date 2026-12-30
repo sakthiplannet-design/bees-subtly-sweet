@@ -4,8 +4,8 @@
 .line{justify-self:start;display:inline-block;min-height:44px;padding:9px 0;border:0;background:none;color:inherit;text-decoration:underline;font-weight:600;text-align:left}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.list li{display:flex;justify-content:space-between;gap:16px;font-weight:600}.list small{display:block;font-size:15px;font-weight:400}.list b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .list .sum{border-top:3px dotted #C79A4B;padding-top:12px;font-size:19px}
-.track header{background:var(--blue)}
-.track header a{display:block;max-width:640px;margin:auto;padding:44px 20px 18px;color:var(--cream);font:30px/1 Gloock,serif;text-decoration:none}
+.track header{background:#3A160E}
+.track header a img{width:74px}.track header a{display:flex;align-items:center;gap:16px;max-width:640px;margin:auto;padding:18px 20px 16px;color:var(--cream);font:30px/1 Gloock,serif;text-decoration:none}
 .track main{max-width:640px;margin:auto;padding:32px 20px 72px;display:grid;gap:18px}
 .track h1{color:var(--blue);font-size:clamp(38px,9vw,56px);line-height:1.05}.track .code{font-weight:600}.track .sub{font-size:19px;margin-top:-6px}.track .help{margin-top:-8px}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:6px 0;padding:0;position:relative}.steps::before{content:'';position:absolute;left:10%;right:10%;top:19px;border-top:4px dotted #C79A4B}
