@@ -25,6 +25,15 @@ window.BEES = {
     {id: 'coconut', name: 'Coconut', price: 50, photo: 'img/m-coconut.webp', cut: true, shown: 'white chocolate'},
     {id: 'brookie', name: 'Brookies', price: 60},
   ],
+  // the six cookies to choose from in the gift box: what goes in the order (cookie:which:add ons) and its picture, img/box-*.webp and img/tex-*.webp
+  giftBox: [
+    {item: 'cookie:redvelvet:white', pic: 'velvet'},
+    {item: 'cookie:blueberry:', pic: 'blueberry'},
+    {item: 'cookie:coconut:white', pic: 'coconut'},
+    {item: 'cookie:coconut:darkc', pic: 'cocodark'},
+    {item: 'cookie:brookie:', pic: 'brookie'},
+    {item: 'cookie:blueberry:white.nuts', pic: 'bluenut'},
+  ],
   addons: [
     {id: 'cheese', name: 'Cream cheese filling', price: 20},
     {id: 'white', name: 'White chocolate', price: 15},

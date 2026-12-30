@@ -6,6 +6,7 @@ Website for a home bakery in Chennai. Plain HTML, CSS and JavaScript, no framewo
 - `src/`: the site. Open it with any local web server.
 - `src/order.html`: the customer's order page: status, payment, cancel.
 - `seller/main.js`, `src/seller.html`: the seller's private page: orders, what to bake, shop settings.
+- `box/main.js`: the 3D gift box in "Make a box of six" (three.js), built into `box.js` and loaded only when a visitor gets near it. Which six cookies it offers is `giftBox` in `src/settings.js`; their pictures come from `art/box-cookies.py`.
 - `firestore.rules`: who can see and change what. `orders` holds customer details and only the seller can read it. `track` holds the status page, with no name, phone or address.
 
 ## How an order moves

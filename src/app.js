@@ -138,6 +138,7 @@ function applyShop(s){shop={...K.defaults(),...s};
  for(const[box,btn]of[['#flavs','#cadd'],['#bases','#kadd'],['#coats','#padd']]){const now=$(box+' :checked');if(now&&now.disabled){const n=$(box+' input:not(:disabled)');if(n){n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}))}}
   const none=!$(box+' input:not(:disabled)');$(btn).disabled=none;$(btn).textContent=none?'Sold out':'Add to box'}
  const a=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);if(a.join()!==S.adds.join()){S.adds=a;setCookie('adds')}
+ if(six.at.some(g=>g&&sixOut(g))){const own=six.own;sixClear();if(!own&&six.seen)sixShow()}drawSix();
  $('#when').min=K.today(shop.noticeDays);$('#when').max=K.today(180);$('#whenhelp').textContent='Earliest date: '+K.day(firstDay());
  $('#paused').hidden=shop.open;$('#paused').textContent=shop.pausedNote||'We’re not taking orders right now. Please check again soon.';$('#send').disabled=!shop.open;
  $('#modes').hidden=!shop.pickup;if(!shop.pickup)S.mode='delivery';$('#addr').hidden=S.mode!=='delivery';
@@ -169,6 +170,31 @@ function carry(btn,done){const to=$('#box'),hit=()=>{done();to.classList.remove(
  const go=now=>{const k=clamp((now-t0)/850),e=k*k*(3-2*k),x=(1-e)**2*x0+2*e*(1-e)*cx+e*e*x1,y=(1-e)**2*y0+2*e*(1-e)*cy+e*e*y1+Math.sin(k*18)*6,dx=2*(1-e)*(cx-x0)+2*e*(x1-cx);
   v.style.transform=`translate(${x-29}px,${y-22}px) scaleX(${dx<0?-1:1})`;if(k<1)requestAnimationFrame(go);else{v.remove();hit()}};requestAnimationFrame(go)}
 
+/* ---------- box of six: fills itself once to show how it works, until the customer takes over ---------- */
+const GB=M.giftBox,gs=$('.six'),six={at:Array(6).fill(null),own:false,run:0,gl:null,seen:false},sixOut=g=>out({k:g.item});
+$('#sixes').innerHTML=GB.map((g,i)=>{const{n,d,p}=K.item(g.item),t=by(BS,g.item.split(':')[1]).name;return`<li data-i="${i}"><button class="face" data-d="1" tabindex="-1" aria-hidden="true"><img src="img/box-${g.pic}.webp" width="260" height="260" loading="lazy" alt=""></button><p class="what"><b>${t}</b>${d?d[0].toUpperCase()+d.slice(1).replace(', ',' and '):'Just as it is'}</p><div class="row"><span class="price">${rs(p)}</span><span class="step"><button data-d="-1" aria-label="One less, ${n}${d?', '+d:''}">−</button><output>0</output><button data-d="1" aria-label="One more, ${n}${d?', '+d:''}">+</button></span></div></li>`}).join('');
+function drawSix(){const n=six.at.filter(Boolean).length,full=n===6,sum=six.at.reduce((s,g)=>s+(g?K.item(g.item).p:0),0);
+ [...$('#sixes').children].forEach((li,i)=>{const g=GB[i],q=six.at.filter(x=>x===g).length,o=sixOut(g),[face,less,more]=li.querySelectorAll('button');li.classList.toggle('on',q>0);li.classList.toggle('gone',o);
+  li.querySelector('output').textContent=q;li.querySelector('.price').textContent=o?'Sold out':rs(K.item(g.item).p);less.disabled=!q;face.disabled=more.disabled=o||(six.own&&full)});
+ $('#dots').innerHTML=six.at.filter(Boolean).map(g=>`<img src="img/box-${g.pic}.webp" alt="">`).join('')+'<i></i>'.repeat(6-n);
+ $('#sixn b').textContent=n+' / 6 cookies';$('#sixno').hidden=!n;const b=$('#sixadd');b.disabled=!full;b.textContent=full?`Add all six, ${rs(sum)}`:`Choose ${6-n}${n?' more':' cookies'}`}
+function sixPut(g){const i=six.at.indexOf(null);if(i<0)return;six.at[i]=g;six.gl?.put(i,g.pic,calm.matches);const li=$('#sixes').children[GB.indexOf(g)];li.classList.add('tap');setTimeout(()=>li.classList.remove('tap'),260);drawSix()}
+function sixTake(i){six.at[i]=null;six.gl?.take(i,calm.matches);drawSix()}
+function sixClear(){six.run++;six.at.forEach((g,i)=>g&&sixTake(i))}
+/* same rhythm as cookies being picked by hand: one about every 0.9 seconds */
+function sixShow(){if(six.own||!six.gl)return;sixClear();const list=GB.filter(g=>!sixOut(g));if(!list.length)return;const me=six.run;
+ if(calm.matches){for(let i=0;i<6;i++)sixPut(list[i%list.length]);return}
+ for(let i=0;i<6;i++)setTimeout(()=>{if(me===six.run)sixPut(list[i%list.length])},420+i*920)}
+function sixOwn(){if(six.own)return false;six.own=true;$('#sixn').setAttribute('aria-live','polite');sixClear();return true}
+$('#sixes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GB[b.closest('li').dataset.i];
+ if(b.dataset.d==='1'){sixOwn();sixPut(g)}else{const i=six.at.lastIndexOf(g);six.own=true;six.run++;if(i>=0)sixTake(i);if(b.disabled)b.parentNode.lastElementChild.focus()}});
+$('#sixno').onclick=()=>{if(!sixOwn())sixClear();$('#sixes .step button:last-child:not(:disabled)')?.focus({preventScroll:true})};
+$('#sixadd').onclick=e=>{const b=e.currentTarget,picks=[...six.at];six.own=true;six.run++;carry(b,()=>{for(const g of picks){const h=S.box.find(i=>i.k===g.item);h?h.q=Math.min(50,h.q+1):S.box.push({k:g.item,q:1})}drawBox()});b.textContent='Added to your box';clearTimeout(six.said);six.said=setTimeout(drawSix,1800)};
+new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();
+ import(new URL('box.js',document.baseURI)).then(m=>m.default($('#gift'),{name:'Bee’s Subtly Sweet',line:'Baked at home in Chennai',skins:Object.fromEntries(GB.map(g=>[g.pic,`img/tex-${g.pic}.webp`]))})).then(gl=>{six.gl=gl;gs.classList.add('live');six.at.forEach((g,i)=>g&&gl.put(i,g.pic,true));if(six.seen)sixShow()})
+ .catch(()=>{$('#giftpic').src='img/gift-full.webp'})},{rootMargin:'900px 0px'}).observe(gs);
+new IntersectionObserver(([e])=>{if(e.isIntersecting===six.seen)return;six.seen=e.isIntersecting;if(six.own)return;if(six.seen)sixShow();else six.run++},{threshold:.5}).observe($('.gift'));
+
 /* ---------- wiring ---------- */
 function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'))}catch{}
  if(saved&&saved.box)S={...S,...saved};else if(old&&Array.isArray(old.box))S={...S,...old};
@@ -193,7 +219,7 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  $('#form').addEventListener('submit',e=>{e.preventDefault();place()});
  const mine=K.mine();if(mine.length){$('#mine').hidden=false;$('#mine').innerHTML=`<a href="order.html#${mine[0]}">See your last order, ${K.code(mine[0])}</a>`}
  if(M.fssai){$('#fssai').hidden=false;$('#fssai').textContent='FSSAI registration '+M.fssai}
- setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
+ setFlav(true);setCookie();setPop();drawSix();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
 
 let lastY=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});
