@@ -1,0 +1,37 @@
+// node tools/test.js   checks ordering at phone and laptop sizes
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
+const root=path.join(__dirname,'../src'),T={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',woff2:'font/woff2'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0].replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(b)})}).listen(8124);
+const OUT=process.env.OUT||'/tmp/work/t';
+(async()=>{const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const run=async(n,o)=>{const errs=[],c=await br.newContext({...o,locale:'en-IN',timezoneId:'Asia/Kolkata'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>399)errs.push(r.url())});
+ const shot=i=>p.screenshot({path:`${OUT}-${n}${i}.png`});
+ const sent=[];let up=true;await p.route('https://firestore.googleapis.com/**',r=>{sent.push(r.request().postDataJSON());return up?r.fulfill({json:{}}):r.abort()});await p.goto('http://127.0.0.1:8124/');await p.waitForTimeout(1500);await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});
+ const go=async(q,w=900)=>{await p.evaluate(q=>document.querySelector(q).scrollIntoView(),q);await p.waitForTimeout(w)};
+ // empty box is refused
+ await go('#send',200);await p.click('#send');assert.match(await p.textContent('#said'),/Add something/);
+ await go('#cheesecakes');await shot(0);
+ await p.click('label:has(#flavour-nutella)');await p.waitForTimeout(2600);assert.equal(await p.textContent('#fname'),'Nutella cheesecake');await shot(1);
+ await p.click('label:has(#size-pastry)');assert.equal(await p.textContent('#cprice'),'₹185');await p.click('#cadd');await p.waitForTimeout(1300);assert.equal(await p.textContent('#count'),'1');
+ await p.click('label:has(#flavour-biscoff)');await p.waitForTimeout(2600);await shot(2);
+ await go('.real');await shot(3);
+ await go('#cookies');await p.click('label:has(#base-brookie)');for(const a of['cheese','white','darkc','nuts'])await p.click(`label:has(#addon-${a})`);assert.equal(await p.textContent('#kprice'),'₹120');await p.click('#kadd');await p.waitForTimeout(1300);
+ await go('#popcorn');await p.click('#more');assert.equal(await p.textContent('#pprice'),'₹380');await p.click('label:has(#coat-white)');await p.click('#padd');await p.waitForTimeout(1300);
+ await go('#order');assert.equal(await p.textContent('#total'),'₹685');
+ await p.click('#items li:first-child button[data-d="1"]');assert.equal(await p.textContent('#total'),'₹870');
+ await p.click('#send');assert.match(await p.textContent('#said'),/Pick the date/);
+ const day=await p.evaluate(()=>{const d=new Date(Date.now()+5*864e5);return d.toLocaleDateString('en-CA')});await p.fill('#when',day);
+ await p.click('#send');assert.match(await p.textContent('#said'),/area/);await p.fill('#area','Anna Nagar & T. Nagar');await p.fill('#who','Test');await shot(4);
+ const href=await p.getAttribute('#send','href'),msg=new URL(href).searchParams.get('text');assert(href.startsWith('https://wa.me/919962263336?text='));assert.equal(msg,await p.textContent('#msg'));
+ assert(msg.includes('2 x Nutella cheesecake (Pastry): ₹370')&&msg.includes('1 x Brookie millet cookie (cream cheese filling, white chocolate, dark chocolate, nuts): ₹120')&&msg.includes('200g, white chocolate')&&msg.includes('Anna Nagar & T. Nagar')&&msg.includes('Total: ₹870'),msg);
+ const prevented=await p.evaluate(()=>{let v;document.addEventListener('click',e=>{v=e.defaultPrevented;e.preventDefault()},{once:true});document.querySelector('#send').click();return v});assert.equal(prevented,false);
+ const tap=()=>p.evaluate(()=>{document.addEventListener('click',e=>e.preventDefault(),{once:true});document.querySelector('#send').click()});
+ await p.waitForTimeout(200);await tap();await p.waitForTimeout(200);assert.equal(sent.length,1,'same order is saved once');
+ const w=sent[0].writes[0],id=w.update.name.split('/').pop();assert.match(id,/^BS-[2-9A-Z]{6}$/);assert.equal(w.update.fields.total.integerValue,'870');assert.equal(w.update.fields.date.stringValue,day);
+ assert(new URL(await p.getAttribute('#send','href')).searchParams.get('text').includes('Order: '+id));
+ up=false;await p.fill('#note','No nuts');await tap();await p.waitForTimeout(200);assert.equal(sent.length,2);up=true;await tap();await p.waitForTimeout(200);assert.equal(sent.length,3,'a failed save is tried again');
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+ await p.reload();await p.waitForTimeout(500);assert.equal(await p.textContent('#count'),'4');
+ await go('footer');await shot(5);assert.deepEqual(errs,[]);console.log(n,'ok');if(n==='phone')console.log(msg)};
+await Promise.all([run('phone',{viewport:{width:390,height:760},deviceScaleFactor:1.5,isMobile:true,hasTouch:true}),run('small',{viewport:{width:320,height:600},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),run('laptop',{viewport:{width:1366,height:768}})]);
+await br.close();srv.close()})().catch(e=>{console.error(e.message);process.exit(1)});

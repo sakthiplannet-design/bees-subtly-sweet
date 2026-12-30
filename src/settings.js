@@ -1,0 +1,31 @@
+/* Everything the owner may want to change lives here. */
+window.BEES = {
+  whatsapp: '919962263336', // order number with country code, digits only
+  noticeDays: 0,       // how many days ahead the earliest order date is
+  areas: '',           // delivery areas to show under the form, for example 'Adyar, Velachery and Guindy'
+  fssai: '',           // FSSAI registration number, shown at the bottom of the page
+  // Firebase database for orders. This key is meant to be public; firestore.rules decides what it can do.
+  db: {project: 'bees-subtly-sweet', key: 'AIzaSyC32BgpfSvfdRPoH6esoU8f8jid-bxtgbo'},
+  cheesecakes: {
+    flavours: [
+      {id: 'dark', name: 'Dark chocolate', sauce: '#2E140C', text: '#FEF9E6', photo: 'img/dark.webp'},
+      {id: 'biscoff', name: 'Lotus Biscoff', sauce: '#9A4B16', text: '#FEF9E6', photo: 'img/biscoff.webp'},
+      {id: 'nutella', name: 'Nutella', sauce: '#5B2A18', text: '#FEF9E6', drawing: 'img/cake-nutella.webp'},
+      {id: 'plain', name: 'Plain', sauce: '#EBCF8E', text: '#33231A', drawing: 'img/cake-plain.webp'},
+    ],
+    sizes: [{id: 'bento', name: 'Bento cake', price: 300}, {id: 'pastry', name: 'Pastry', price: 185}],
+  },
+  cookies: [
+    {id: 'redvelvet', name: 'Red velvet', price: 50},
+    {id: 'blueberry', name: 'Blueberry', price: 50},
+    {id: 'coconut', name: 'Coconut', price: 50},
+    {id: 'brookie', name: 'Brookies', price: 60},
+  ],
+  addons: [
+    {id: 'cheese', name: 'Cream cheese filling', price: 20},
+    {id: 'white', name: 'White chocolate', price: 15},
+    {id: 'darkc', name: 'Dark chocolate', price: 15},
+    {id: 'nuts', name: 'Nuts', price: 10},
+  ],
+  popcorn: {pricePer100g: 190, coats: [{id: 'milk', name: 'Milk'}, {id: 'white', name: 'White'}, {id: 'dark', name: 'Dark'}]},
+};

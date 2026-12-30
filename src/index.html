@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bee's Subtly Sweet, home bakery in Chennai</title>
+<!--live-head-->
+<meta name="claude:search" content="Bee's Subtly Sweet bakery website, test version with WhatsApp ordering">
+<meta name="description" content="Baked New York cheesecakes from ₹185, millet cookies from ₹50 and popcorn cookies, home made in Chennai. Build your box and order on WhatsApp.">
+<meta name="theme-color" content="#23607F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/g.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/slice.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="bee" viewBox="0 0 64 48">
+<g class="wings"><path d="M31 21C20 14 17 3 25 2s11 9 9 19z" fill="#fff" fill-opacity=".9" stroke="#33231A" stroke-width="1.6"/><path d="M34 21C35 9 42 1 48 6s-3 14-12 16z" fill="#fff" fill-opacity=".75" stroke="#33231A" stroke-width="1.6"/></g>
+<path d="M10 31c0-8 9-12 21-12s22 5 22 13-10 12-22 12S10 39 10 31z" fill="#F2B632"/>
+<path d="M22 20.500c-3 6-3 17 1 22.500l6 1c-4-7-4-17-1-24.800zM36 19.400c3 7 3 17 0 24.400l6-1.400c3-6 3-15 0-21.500z" fill="#33231A"/>
+<circle cx="48" cy="29" r="2" fill="#33231A"/><path d="M50 22c1-4 4-6 7-6M47 21c0-4 1-7 4-9" fill="none" stroke="#33231A" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M10 31l-6 1 6 2z" fill="#33231A"/></symbol>
+</svg>
+
+<header id="bar">
+<a href="#top" class="brand">Bee’s Subtly Sweet</a>
+<nav aria-label="Sections"><a href="#cheesecakes">Cheesecakes</a><a href="#cookies">Millet cookies</a><a href="#popcorn">Popcorn cookies</a></nav>
+<a href="#order" class="box" id="box"><span>Your box</span><b id="count">0</b></a>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+<div class="pin">
+<h1><span>Bee’s</span><span>Subtly</span><span>Sweet</span></h1>
+<p class="lead">Cheesecakes, millet cookies and popcorn cookies, home made in Chennai.</p>
+<svg id="trail" aria-hidden="true"><path id="tp" fill="none"/><use href="#bee" id="hb" width="64" height="48"/></svg>
+<img class="plate" src="img/slice.webp" width="1100" height="657" alt="A slice of chocolate-topped cheesecake on a rose china plate">
+<p class="hint">Scroll to pour the chocolate</p>
+<canvas id="pour" aria-hidden="true"></canvas>
+</div>
+</section>
+
+<section class="macro" id="macro">
+<div class="pin">
+<img src="img/pour.webp" width="1080" height="1928" alt="Glossy chocolate running down the side of a cheesecake">
+<div class="cap"><h2>Baked New York cheesecake that melts in every bite</h2></div>
+</div>
+</section>
+
+<section class="flav" id="cheesecakes">
+<canvas id="sauce" aria-hidden="true"></canvas>
+<div class="wrap two">
+<figure class="pic"><div id="cake"></div><figcaption id="fcap"></figcaption></figure>
+<div class="panel">
+<h2 id="fname">Dark chocolate cheesecake</h2>
+<fieldset class="chips" id="flavs"><legend>Flavour</legend></fieldset>
+<fieldset class="chips" id="sizes"><legend>Size</legend></fieldset>
+<div class="buy"><output class="price" id="cprice">₹300</output><button class="add" id="cadd">Add to box</button></div>
+</div>
+</div>
+</section>
+
+<section class="real" aria-label="Photos of our millet cookies">
+<figure class="cloth"><img src="img/real-velvet.webp" width="900" height="535" loading="lazy" alt="Two red velvet millet cookies with white chocolate drizzle on a rose china plate"><figcaption>Red velvet</figcaption></figure>
+<figure><img src="img/real-blueberry.webp" width="900" height="1117" loading="lazy" alt="Blueberry millet cookie with white chocolate and nuts"><figcaption>Blueberry, with white chocolate and nuts</figcaption></figure>
+<figure><img src="img/cookies.webp" width="1700" height="956" loading="lazy" alt="Two coconut millet cookies, one with white chocolate and one with dark chocolate curls"><figcaption>Coconut, with white or dark chocolate</figcaption></figure>
+</section>
+
+<section class="build" id="cookies">
+<div class="wrap two">
+<div class="stage"><svg id="china" viewBox="0 0 600 600" role="img" aria-label="Your cookie on a rose china plate"></svg></div>
+<div class="panel">
+<h2>Build your millet cookie</h2>
+<fieldset class="chips" id="bases"><legend>Cookie, about 40g each</legend></fieldset>
+<fieldset class="chips" id="adds"><legend>Add on</legend></fieldset>
+<div class="buy"><output class="price" id="kprice">₹50</output><button class="add" id="kadd">Add to box</button></div>
+</div>
+</div>
+</section>
+
+<section class="pop" id="popcorn">
+<div class="wrap">
+<div class="panel">
+<h2>Popcorn cookies</h2>
+<p>Mini eggless bajra and ragi cookies, half dipped in chocolate. Tap them.</p>
+<fieldset class="chips" id="coats"><legend>Chocolate</legend></fieldset>
+<div class="buy"><div class="step"><button id="less" aria-label="100g less">−</button><output id="grams">100g</output><button id="more" aria-label="100g more">+</button></div><output class="price" id="pprice">₹190</output><button class="add" id="padd">Add to box</button></div>
+</div>
+<img class="tray" src="img/tray.webp" width="1200" height="1086" loading="lazy" alt="Tray of popcorn cookies half dipped in dark chocolate">
+</div>
+<canvas id="balls" aria-hidden="true"></canvas>
+</section>
+
+<section class="order" id="order">
+<div class="wrap two">
+<div>
+<h2>Your box</h2>
+<ul id="items"></ul>
+<p class="total"><span>Total</span><i></i><b id="total">₹0</b></p>
+</div>
+<form id="form" novalidate>
+<label for="who">Your name</label><input id="who" maxlength="60" autocomplete="name">
+<label for="when">Date you need it</label><input id="when" type="date">
+<label for="area">Area in Chennai</label><input id="area" maxlength="80" autocomplete="address-level3"><p id="areas" hidden></p>
+<label for="note">Allergies or a message for us (optional)</label><input id="note" maxlength="300">
+<p class="mlabel">Your order message</p>
+<pre id="msg"></pre>
+<a class="add wa" id="send" href="https://wa.me/" target="_blank" rel="noopener">Order on WhatsApp</a>
+<p id="said" role="status"></p>
+<p>We reply to confirm the date and delivery charge. You pay by UPI after that. We keep your order details so we can bake and deliver it.</p>
+<button type="button" id="copy">Copy the message instead</button>
+</form>
+</div>
+</section>
+</main>
+<noscript><div class="plain"><h2>Menu</h2><p>Baked New York cheesecakes in plain, dark chocolate, Lotus Biscoff and Nutella: bento cake ₹300, pastry ₹185.</p><p>Millet cookies, about 40g each: red velvet, blueberry and coconut ₹50, brookies ₹60. Add cream cheese filling ₹20, white or dark chocolate ₹15, nuts ₹10.</p><p>Eggless popcorn cookies in milk, white or dark chocolate: ₹190 for 100g.</p><p>To order, message @bees.subtly.sweet on Instagram.</p></div></noscript>
+
+<footer>
+<img src="img/white.webp" width="1000" height="1350" loading="lazy" alt="Millet cookie topped with white chocolate swirls">
+<div>
+<p class="big">Bee’s Subtly Sweet</p>
+<p><a href="https://www.instagram.com/bees.subtly.sweet">@bees.subtly.sweet</a></p>
+<p>Our bakes may contain milk, nuts, wheat and soy. Tell us about any allergy before you order.</p>
+<p id="fssai" hidden></p>
+</div>
+</footer>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
