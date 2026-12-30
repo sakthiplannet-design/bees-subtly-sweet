@@ -24,7 +24,7 @@
 .seller .chips{--sel:var(--berry);--selink:#fff}.bake li{justify-content:start}.bake b{min-width:3.2em;font-size:22px;line-height:1.2;color:var(--berry)}summary{min-height:48px;font-weight:600;padding:12px 0;cursor:pointer}
 .seller a{color:var(--blue)}.seller a.pill{color:var(--ink)}.seller a.pill.hot{color:#fff}
 .account main{max-width:560px}.account form{display:grid;gap:8px}.account input,.account textarea,.account select,.seller select{min-height:50px;width:100%;padding:0 14px;border:2px solid #33231a55;border-radius:10px;background:#fff;color:var(--ink);font:inherit;margin:0}.account textarea{padding:12px 14px}.account form .help{margin:0 0 8px}.account h2{font-size:32px;color:var(--blue);margin-top:14px}
-.account .add{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none}.add.plain{background:#fff;border:2px solid var(--ink)}.or{display:flex;align-items:center;gap:14px}.or::before,.or::after{content:'';flex:1;border-top:3px dotted #C79A4B}
+.account .add{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none}.add.outline{background:#fff;border:2px solid var(--ink)}.or{display:flex;align-items:center;gap:14px}.or::before,.or::after{content:'';flex:1;border-top:3px dotted #C79A4B}
 .peek{display:flex;gap:8px}.peek button{flex:none;min-width:72px;border:2px solid #33231a55;border-radius:10px;background:none;font-weight:600}.account details{border-top:3px dotted #C79A4B}.account details form{padding-bottom:18px}.card small{font-size:15px}
 .bar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.bar i{height:8px;border-radius:4px;background:#33231a1f}.bar .on{background:#C79A4B}
 /* seller dashboard */

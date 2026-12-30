@@ -95,7 +95,8 @@ service cloud.firestore {
 
     // Full order with the customer's details. Customers can add one. Only the owner, and the customer if they were logged in, can see it.
     match /orders/{id} {
-      allow create: if id.matches('^[2-9A-Z]{20}$')
+      // The owner can also type in orders from phone or Instagram.
+      allow create: if isOwner() || id.matches('^[2-9A-Z]{20}$')
         && request.resource.data.keys().hasOnly(['items', 'total', 'date', 'slot', 'mode', 'created', 'name', 'phone', 'address', 'area', 'note', 'uid'])
         && (!('uid' in request.resource.data) || (request.auth != null && request.resource.data.uid == request.auth.uid))
         && basics(request.resource.data)
@@ -117,7 +118,7 @@ service cloud.firestore {
 
     // What the customer sees on their order page: no name, phone or address. The id is a secret link.
     match /track/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['items', 'total', 'date', 'slot', 'mode', 'created', 'status'])
+      allow create: if isOwner() || request.resource.data.keys().hasOnly(['items', 'total', 'date', 'slot', 'mode', 'created', 'status'])
         && basics(request.resource.data)
         && request.resource.data.status == 'new'
         && !exists(/databases/$(database)/documents/orders/$(id))

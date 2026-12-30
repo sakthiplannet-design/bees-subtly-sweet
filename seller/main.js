@@ -1,6 +1,6 @@
 import {initializeApp} from 'firebase/app';
 import {getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut} from 'firebase/auth';
-import {getFirestore, connectFirestoreEmulator, collection, doc, getDoc, setDoc, onSnapshot, writeBatch, deleteField, updateDoc, deleteDoc, increment, FieldPath} from 'firebase/firestore';
+import {getFirestore, connectFirestoreEmulator, collection, doc, getDoc, setDoc, onSnapshot, writeBatch, deleteField, updateDoc, deleteDoc, increment, FieldPath, serverTimestamp} from 'firebase/firestore';
 import * as C from './kitchen.js';
 const M = window.BEES, K = window.KIT, EMU = window.BEES_EMU, app = document.querySelector('#app');
 const fb = initializeApp({apiKey: M.db.key, projectId: M.db.project, authDomain: M.db.project + '.firebaseapp.com'});
@@ -92,7 +92,7 @@ function message(id) {
 const field = (k, attrs, v = '') => `<input id="${k}" data-draft="${k}" value="${esc(draft[k] ?? v)}" ${attrs}>`;
 function card(id) {
   const o = orders[id], t = tracks[id] || {}, s = st(id), first = String(o.name || 'Customer').split(' ')[0], L = K.lines(o.items), up = o.mode === 'pickup', late = !closedStates.includes(s) && o.date < K.today();
-  const times = o.phone ? Object.values(orders).filter(x => x.phone === o.phone).length : 0, find = [o.name, o.phone, K.code(id), o.area, K.day(o.date), ...L.map(i => i.n)].join(' ').toLowerCase();
+  const times = o.phone ? Object.values(orders).filter(x => x.phone === o.phone).length : 0, find = [o.name, o.phone, K.code(id), o.area, FROM[o.source], K.day(o.date), ...L.map(i => i.n)].join(' ').toLowerCase();
   const act = {
     new: `${up ? '' : `<label for="fee-${id}">Delivery charge in ₹</label>${field('fee-' + id, 'type="number" inputmode="numeric" min="0" max="5000" placeholder="0 for free"')}`}<button class="add dark" data-do="accept" data-id="${id}">Accept order</button><button class="line" data-do="more" data-id="${id}" data-part="no">Decline</button>`,
     confirmed: `<button class="add dark" data-do="to" data-to="paid" data-id="${id}">Payment received</button>`,
@@ -102,11 +102,11 @@ function card(id) {
   return `<article class="card" id="o-${id}" data-find="${esc(find)}"><header><h3>${esc(o.name || 'Customer')}</h3><span>${K.code(id)}, ${ago(o.created)}</span></header>
 ${label ? `<p class="state ${t.paidClaim && s === 'confirmed' ? 'hot' : ''}">${label}</p>` : ''}${t.cancelAsked && !closedStates.includes(s) ? `<p class="notice">${esc(first)} asked to cancel. <button class="line" data-do="to" data-to="cancelled" data-id="${id}">Cancel this order</button></p>` : ''}
 <p class="due${late ? ' late' : ''}">${K.day(o.date) || esc(o.date)}${K.slot(o.slot) ? ', ' + K.slot(o.slot) : ''}, ${up ? 'pick up' : 'delivery'}${late ? '. This date has passed.' : ''}</p>
-<ul class="list">${L.length ? L.map(i => `<li><span>${i.q} x ${esc(i.n)}<small>${esc(i.d)}</small>${i.odd ? '<small class="bad">Price is different from today’s menu</small>' : ''}</span><b>${K.rs(i.q * i.p)}</b></li>`).join('') : `<li>${esc(o.items)}</li>`}
+${FROM[o.source] ? `<p>Came from: ${FROM[o.source]}</p>` : ''}<ul class="list">${L.length ? L.map(i => `<li><span>${i.q} x ${esc(i.n)}<small>${esc(i.d)}</small>${i.odd ? '<small class="bad">Price is different from today’s menu</small>' : ''}</span><b>${K.rs(i.q * i.p)}</b></li>`).join('') : `<li>${esc(o.items)}</li>`}
 ${t.delivery !== undefined && !up ? `<li><span>Delivery</span><b>${t.delivery ? K.rs(t.delivery) : 'Free'}</b></li>` : ''}<li class="sum"><span>Total</span><b>${K.rs(due(id))}</b></li></ul>
 ${o.note ? `<p class="notice">Note: ${esc(o.note)}</p>` : ''}
-${up || !o.area ? '' : `<p>${esc(o.address)}<br>${esc(o.area)} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address + ', ' + o.area)}" target="_blank" rel="noopener">Map</a></p>`}
-${o.phone ? `<p><b>${esc(o.phone)}</b>${times > 1 ? `, <button class="line" data-do="person" data-phone="${esc(o.phone)}">${times} orders so far</button>` : ''}${notes[o.phone]?.note ? `<br>Your note: ${esc(notes[o.phone].note)}` : ''}</p><div class="row"><a class="pill ${tell === id ? 'hot' : ''}" href="${esc(K.wa('91' + o.phone, message(id)))}" target="_blank" rel="noopener" data-do="told">${tell === id ? `Tell ${esc(first)} on WhatsApp` : 'WhatsApp'}</a><a class="pill" href="tel:+91${esc(o.phone)}">Call</a></div>` : ''}
+${up || !(o.area || o.address) ? '' : `<p>${esc(o.address)}<br>${esc(o.area)} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.address, o.area].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Map</a></p>`}
+${o.phone ? `<p><b>${esc(o.phone)}</b>${times > 1 ? `, <button class="line" data-do="person" data-phone="${esc(o.phone)}">${times} orders so far</button>` : ''}${notes[o.phone]?.note ? `<br>Your note: ${esc(notes[o.phone].note)}` : ''}</p><div class="row"><a class="pill ${tell === id ? 'hot' : ''}" href="${esc(K.wa('91' + o.phone, message(id)))}" target="_blank" rel="noopener" data-do="told">${tell === id ? `Tell ${esc(first)} on WhatsApp` : 'WhatsApp'}</a><a class="pill" href="tel:+91${esc(o.phone)}">Call</a></div>` : `<button class="pill" data-do="copymsg" data-id="${id}">Copy message for ${esc(first)}</button>`}
 ${stuff(id)}<div class="acts">${act}</div>
 ${open[id] === 'no' ? `<div class="sub"><label for="why-${id}">Reason the customer will see</label>${field('why-' + id, 'maxlength="200"', 'We’re full that day.')}<label class="tick"><input type="checkbox" id="shut-${id}" data-draft="shut-${id}" ${draft['shut-' + id] ? 'checked' : ''}> Stop taking orders for ${K.day(o.date)}</label><button class="add dark" data-do="decline" data-id="${id}">Decline order</button></div>` : ''}
 <button class="line" data-do="more" data-id="${id}" data-part="edit">${open[id] === 'edit' ? 'Close' : 'More'}</button>
@@ -120,11 +120,34 @@ function ordersView() {
   const fresh = ids.filter(i => st(i) === 'new').sort((a, b) => when(a) - when(b)), live = ids.filter(i => ['confirmed', 'paid', 'ready'].includes(st(i))).sort((a, b) => String(orders[a].date).localeCompare(orders[b].date) || when(a) - when(b)), old = ids.filter(i => closedStates.includes(st(i))).sort((a, b) => when(b) - when(a));
   if (!got.orders || !got.track) return '<p class="wait">Loading orders</p>';
   return `${canAlert() ? '' : '<p class="notice">Get a sound and a notification for new orders while this page is open. <button class="line" data-do="alerts">Turn on alerts</button></p>'}
+<button class="add dark" data-do="manopen">Add an order</button>
 <label for="find">Find an order</label>${field('find', 'type="search" placeholder="Name, phone, order number or item" autocomplete="off"')}
 <h2>New${fresh.length ? ` (${fresh.length})` : ''}</h2>${fresh.map(card).join('') || '<p>No new orders. They appear here by themselves.</p>'}
 <h2>In progress</h2>${live.map(card).join('') || '<p>Orders you accept move here, soonest date first.</p>'}
 ${ids.some(isOld) ? `<h2>From the first test version</h2><p>These have no phone number, so they can’t be accepted. You can delete them.</p>${ids.filter(isOld).map(oldCard).join('')}` : ''}
 ${old.length ? `<details ${open.old || draft.find ? 'open' : ''}><summary data-do="old">Finished (${old.length})</summary>${old.slice(0, 200).map(card).join('')}</details>` : ''}`;
+}
+/* ---------- orders the owner types in ---------- */
+const FROM = {phone: 'Phone call', instagram: 'Instagram', whatsapp: 'WhatsApp', person: 'In person'};
+let man = null; // items of the order being typed
+const pickOf = (k, o, v) => `<select id="${k}" data-draft="${k}">${Object.entries(o).map(([i, n]) => `<option value="${i}" ${(draft[k] ?? v) === i ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+const manTotal = () => man.reduce((n, i) => n + i.q * i.p, 0);
+function addView() {
+  const groups = [...new Set(C.products.map(p => p.group))].filter(g => g !== 'Cookie add ons'), what = draft.mitem || '', up = draft.mmode === 'pickup';
+  return `<h2>Add an order</h2><p>For orders you took outside the website.</p>
+<label for="mfrom">Where did it come from?</label>${pickOf('mfrom', FROM, 'phone')}
+<label for="mname">Customer’s name</label>${field('mname', 'maxlength="60" autocomplete="off"')}
+<label for="mphone">Phone number (optional)</label>${field('mphone', 'type="tel" inputmode="tel" maxlength="20" autocomplete="off"')}
+<h3>Items</h3>${man.length ? `<ul class="list">${K.lines(JSON.stringify(man)).map((i, n) => `<li><span>${i.q} x ${esc(i.n)}<small>${esc(i.d)}</small><button class="line" data-do="manless" data-n="${n}" aria-label="Remove ${esc(i.n)}">Remove</button></span><b>${K.rs(i.q * i.p)}</b></li>`).join('')}<li class="sum"><span>Total before delivery</span><b>${K.rs(manTotal())}</b></li></ul>` : '<p>Nothing added yet.</p>'}
+<div class="sub"><label for="mitem">Item</label><select id="mitem" data-draft="mitem" data-redraw><option value="">Choose an item</option>${groups.map(g => `<optgroup label="${g}">${C.products.filter(p => p.group === g).map(p => `<option value="${p.key}" ${what === p.key ? 'selected' : ''}>${esc(p.name)}${g === 'Popcorn cookies' ? ', 100g' : ''}</option>`).join('')}</optgroup>`).join('')}</select>
+${what.startsWith('cookie') ? `<div>${M.addons.map(a => `<label class="tick"><input type="checkbox" id="mx-${a.id}" data-draft="mx-${a.id}" ${draft['mx-' + a.id] ? 'checked' : ''}> ${a.name}, ${K.rs(a.price)} more</label>`).join('')}</div>` : ''}
+<label for="mqty">How many</label>${field('mqty', 'type="number" inputmode="numeric" min="1" max="500"', '1')}<button class="pill" data-do="manadd">Add item</button></div>
+<h3>When and where</h3><label for="mdate">Date</label>${field('mdate', 'type="date"', K.today(1))}<label for="mslot">Time</label>${pickOf('mslot', Object.fromEntries(K.slots.map(x => [x.id, x.name])), 'any')}
+<label for="mmode">Delivery or pick up</label><select id="mmode" data-draft="mmode" data-redraw><option value="delivery">Delivery</option><option value="pickup" ${up ? 'selected' : ''}>Pick up</option></select>
+${up ? '' : `<label for="maddress">Address (optional)</label>${field('maddress', 'maxlength="300" autocomplete="off"')}<label for="marea">Area and pincode (optional)</label>${field('marea', 'maxlength="80" autocomplete="off"')}<label for="mfee">Delivery charge in ₹</label>${field('mfee', 'type="number" inputmode="numeric" min="0" max="5000" placeholder="0 for free"')}`}
+<label for="mnote">Note (optional)</label>${field('mnote', 'maxlength="300"')}
+<label for="mstate">Payment</label>${pickOf('mstate', {confirmed: 'Not paid yet', paid: 'Paid', done: 'Paid and already delivered'}, 'confirmed')}
+<button class="add dark" data-do="mansave">Save order</button><button class="line" data-do="manclose">Back without saving</button>`;
 }
 /* ---------- home ---------- */
 const active = ['new', 'confirmed', 'paid'], sold = ['paid', 'ready', 'done'];
@@ -150,6 +173,7 @@ function homeView() {
   const late = live.filter(o => o.date < t), later = live.filter(o => o.date > soon && o.s !== 'new'), buy = C.shopping(toMake(), kit, soon).filter(x => x.buy), tile = (n, label, to) => `<button class="tile" data-do="tab" data-tab="${to}"><b>${n}</b><span>${label}</span></button>`;
   return `${canAlert() ? '' : '<p class="notice">Get a sound and a notification for new orders while this page is open. <button class="line" data-do="alerts">Turn on alerts</button></p>'}
 <div class="tiles">${tile(fresh.length, fresh.length === 1 ? 'new order' : 'new orders', 'orders')}${tile(wait.length, 'waiting for payment', 'orders')}${tile(live.filter(o => o.date === t).length, 'for today', 'bake')}${tile(K.rs(sum(month)), 'sales this month', 'sales')}</div>
+<button class="line" data-do="manopen">Add a phone or Instagram order</button>
 <h2>New orders</h2>${fresh.length ? rows(fresh, 1) : '<p>No new orders. They appear here by themselves.</p>'}
 ${late.length ? `<h2>Date has passed</h2><p>Mark these as finished or change the date.</p>${rows(late, 1)}` : ''}
 <h2>Next 3 days</h2>${!live.some(o => o.date >= t && o.date <= soon) ? '<p>Nothing booked yet.</p>' : [0, 1, 2, 3].map(n => { const d = K.today(n), a = live.filter(o => o.date === d); return `<h3>${n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : K.day(d)}</h3>${a.length ? rows(a) : '<p>Nothing booked.</p>'}`; }).join('')}
@@ -190,12 +214,12 @@ const stockView = () => picks('part', part, {buy: 'To buy', items: 'Ingredients'
 
 /* ---------- customers and sales ---------- */
 function peopleView() {
-  const by = {}; for (const o of byDate()) (by[o.phone] ||= {phone: o.phone, all: []}).all.push(o);
-  for (const c of Object.values(people)) (by[c.phone] ||= {phone: c.phone, all: [], name: c.name}).login = true;
+  const by = {}; for (const o of byDate()) (by[o.phone || 'name ' + o.name] ||= {phone: o.phone || '', id: o.phone || 'name ' + o.name, all: []}).all.push(o);
+  for (const c of Object.values(people)) (by[c.phone] ||= {phone: c.phone, id: c.phone, all: [], name: c.name}).login = true;
   const a = Object.values(by).map(c => { const last = c.all.reduce((m, o) => (o.created?.toMillis() || 0) >= (m?.created?.toMillis() || 0) ? o : m, null); return {...c, name: last?.name || c.name, last, spent: sum(c.all.filter(o => sold.includes(o.s))), next: c.all.find(o => active.includes(o.s) && o.date >= K.today()), login: c.login || c.all.some(o => o.uid)}; }).sort((x, y) => (y.last?.created?.toMillis() || 0) - (x.last?.created?.toMillis() || 0));
-  return `<h2>Customers${a.length ? ` (${a.length})` : ''}</h2>${a.length ? `<label for="find">Find a customer</label>${field('find', 'type="search" placeholder="Name or phone" autocomplete="off"')}<ul class="slim">${a.map(c => `<li id="c-${esc(c.phone)}" data-find="${esc((c.name + ' ' + c.phone).toLowerCase())}"><button data-do="fold" data-k="c${esc(c.phone)}" aria-expanded="${!!open['c' + c.phone]}"><span><b>${esc(c.name)}</b><small>${c.next ? 'Next order ' + K.day(c.next.date) : c.last ? 'Last order for ' + K.day(c.last.date) : 'No orders yet'}</small></span><span class="end"><b>${K.rs(c.spent)}</b><small>${c.all.length} ${c.all.length === 1 ? 'order' : 'orders'}</small></span></button>
-${open['c' + c.phone] ? `<div class="sub"><p><b>${esc(c.phone)}</b>${c.login ? ', has a login' : ''}</p>${c.last?.area ? `<p>${esc(c.last.address)}<br>${esc(c.last.area)}</p>` : ''}<div class="row"><a class="pill" href="${esc(K.wa('91' + c.phone, `Hi ${c.name}! This is Bee’s Subtly Sweet. `))}" target="_blank" rel="noopener">WhatsApp</a><a class="pill" href="tel:+91${esc(c.phone)}">Call</a></div>
-<label for="note-${esc(c.phone)}">Your private note</label>${field('note-' + c.phone, 'maxlength="300" placeholder="Birthday in March, likes dark chocolate"', notes[c.phone]?.note || '')}<button class="line" data-do="note" data-phone="${esc(c.phone)}">Save note</button>${c.all.length ? rows([...c.all].reverse(), 1) : ''}</div>` : ''}</li>`).join('')}</ul>` : '<p>Everyone who orders is added here by themselves.</p>'}`;
+  return `<h2>Customers${a.length ? ` (${a.length})` : ''}</h2>${a.length ? `<label for="find">Find a customer</label>${field('find', 'type="search" placeholder="Name or phone" autocomplete="off"')}<ul class="slim">${a.map(c => `<li id="c-${esc(c.id)}" data-find="${esc((c.name + ' ' + c.phone).toLowerCase())}"><button data-do="fold" data-k="c${esc(c.id)}" aria-expanded="${!!open['c' + c.id]}"><span><b>${esc(c.name)}</b><small>${c.next ? 'Next order ' + K.day(c.next.date) : c.last ? 'Last order for ' + K.day(c.last.date) : 'No orders yet'}</small></span><span class="end"><b>${K.rs(c.spent)}</b><small>${c.all.length} ${c.all.length === 1 ? 'order' : 'orders'}</small></span></button>
+${open['c' + c.id] ? `<div class="sub"><p><b>${esc(c.phone) || 'No phone number'}</b>${c.login ? ', has a login' : ''}</p>${c.last?.area ? `<p>${esc(c.last.address)}<br>${esc(c.last.area)}</p>` : ''}${c.phone ? `<div class="row"><a class="pill" href="${esc(K.wa('91' + c.phone, `Hi ${c.name}! This is Bee’s Subtly Sweet. `))}" target="_blank" rel="noopener">WhatsApp</a><a class="pill" href="tel:+91${esc(c.phone)}">Call</a></div>
+<label for="note-${esc(c.phone)}">Your private note</label>${field('note-' + c.phone, 'maxlength="300" placeholder="Birthday in March, likes dark chocolate"', notes[c.phone]?.note || '')}<button class="line" data-do="note" data-phone="${esc(c.phone)}">Save note</button>` : ''}${c.all.length ? rows([...c.all].reverse(), 1) : ''}</div>` : ''}</li>`).join('')}</ul>` : '<p>Everyone who orders is added here by themselves.</p>'}`;
 }
 let period = 'month';
 function range() {
@@ -237,7 +261,7 @@ function render() {
   planned = C.plan(toMake(), kit); const nav = app.querySelector('.tabs')?.scrollLeft || 0, a = document.activeElement, focus = a?.id && app.contains(a) ? [a.id, a.selectionStart] : null;
   const n = Object.keys(orders).filter(i => st(i) === 'new').length; document.title = `${n ? `(${n}) ` : ''}Bee’s dashboard`;
   app.innerHTML = `<nav class="tabs">${[['home', 'Home'], ['orders', 'Orders'], ['bake', 'To bake'], ['stock', 'Stock'], ['people', 'Customers'], ['sales', 'Sales'], ['shop', 'Shop']].map(([k, v]) => `<button data-do="tab" data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}>${v}${k === 'orders' && n ? ` <b>${n}</b>` : ''}</button>`).join('')}</nav>
-<p id="said" role="status">${online ? esc(said) : 'No internet. New orders will show when you’re back online.'}</p><div class="view">${{home: homeView, orders: ordersView, bake: bakeView, stock: stockView, people: peopleView, sales: salesView, shop: shopView}[tab]()}</div>`;
+<p id="said" role="status">${online ? esc(said) : 'No internet. New orders will show when you’re back online.'}</p><div class="view">${{home: homeView, orders: man ? addView : ordersView, bake: bakeView, stock: stockView, people: peopleView, sales: salesView, shop: shopView}[tab]()}</div>`;
   app.querySelector('.tabs').scrollLeft = nav; filter();
   if (jump) { const e = document.getElementById(jump); jump = ''; e?.scrollIntoView({block: 'start'}); }
   if (focus) { const e = document.getElementById(focus[0]); e?.focus({preventScroll: true}); try { e?.setSelectionRange(focus[1], focus[1]); } catch { /* number and date fields */ } }
@@ -252,13 +276,34 @@ async function saveKit(...pairs) { if (!hasKit) await setDoc(kitchen, {items: {}
 const okNum = v => v !== '' && Number.isFinite(+v) && +v >= 0 && +v < 1e7, clear = (...a) => a.forEach(k => { delete draft[k]; });
 const taken = n => names().some(([, x]) => x.name.toLowerCase() === n.toLowerCase());
 // taking ingredients off the stock when an order is made, and giving back exactly the same if that is undone
-function makeUse(b, id) { if (usage[id]) return; const {use} = C.needs(orders[id], kit), used = {}; for (const i in use) { const n = Math.min(use[i], kit.items[i].have || 0); if (n > 0) used[i] = n; } if (!Object.keys(C.needs(orders[id], kit).use).length) return; b.set(doc(db, 'usage/' + id), {used}); for (const i in used) b.update(kitchen, new FieldPath('items', i, 'have'), increment(-used[i])); }
+function makeUse(b, id, o = orders[id]) { if (usage[id]) return; const {use} = C.needs(o, kit), used = {}; for (const i in use) { const n = Math.min(use[i], kit.items[i].have || 0); if (n > 0) used[i] = n; } if (!Object.keys(use).length) return; b.set(doc(db, 'usage/' + id), {used}); for (const i in used) b.update(kitchen, new FieldPath('items', i, 'have'), increment(-used[i])); }
 function giveBack(b, id) { if (!usage[id]) return; b.delete(doc(db, 'usage/' + id)); for (const i in usage[id].used) if (kit.items[i]) b.update(kitchen, new FieldPath('items', i, 'have'), increment(usage[id].used[i])); }
 const now = () => Date.now(), settings = f => setDoc(doc(db, 'shop/settings'), {...shop, ...f});
 async function move(id, f, o, more) { const b = writeBatch(db); more?.(b, id); b.update(doc(db, 'track/' + id), {...f, updated: now()}); if (o) b.update(doc(db, 'orders/' + id), o); await b.commit(); tell = id; }
 const acts = {
-  tab: d => { tab = d.tab; said = ''; delete draft.find; scrollTo(0, 0); }, fold: d => { open[d.k] = !open[d.k]; }, part: d => { part = d.k; rec = null; }, span: d => { span = d.k; }, period: d => { period = d.k; },
-  show: d => { tab = 'orders'; delete draft.find; jump = 'o-' + d.id; if (closedStates.includes(st(d.id))) open.old = true; }, person: d => { tab = 'people'; delete draft.find; open['c' + d.phone] = true; jump = 'c-' + d.phone; }, recipes: () => { tab = 'stock'; part = 'recipes'; rec = null; scrollTo(0, 0); },
+  tab: d => { tab = d.tab; man = null; said = ''; delete draft.find; scrollTo(0, 0); }, fold: d => { open[d.k] = !open[d.k]; }, part: d => { part = d.k; rec = null; }, span: d => { span = d.k; }, period: d => { period = d.k; },
+  manopen: () => { tab = 'orders'; man = []; said = ''; delete draft.find; scrollTo(0, 0); }, manclose: () => { man = null; said = ''; }, manless: d => { man.splice(+d.n, 1); },
+  manadd() {
+    const q = Number(draft.mqty ?? 1); let k = draft.mitem; if (!k) { said = 'Choose an item.'; return 'mitem'; } if (!Number.isInteger(q) || q < 1 || q > 500) { said = 'Enter how many, from 1 to 500.'; return 'mqty'; }
+    if (k.startsWith('pop')) k += ':1'; if (k.startsWith('cookie')) { const x = M.addons.filter(a => draft['mx-' + a.id]).map(a => a.id).join('.'); if (x) k += ':' + x; }
+    const had = man.find(i => i.k === k); had ? had.q += q : man.push({k, q, p: K.item(k).p}); clear('mitem', 'mqty', ...M.addons.map(a => 'mx-' + a.id)); said = ''; return 'mitem';
+  },
+  async mansave() {
+    const v = k => String(draft[k] ?? '').trim(), date = draft.mdate ?? K.today(1), mode = draft.mmode || 'delivery', s = draft.mstate || 'confirmed', phone = K.phone(v('mphone')), fee = mode === 'pickup' ? 0 : Number(v('mfee'));
+    if (!v('mname')) { said = 'Enter the customer’s name.'; return 'mname'; } if (v('mphone') && !phone) { said = 'Enter a 10-digit Indian mobile number, or leave it empty.'; return 'mphone'; }
+    if (draft.mitem) { said = 'Tap Add item first, or clear the item you chose.'; return 'mitem'; } if (!man.length) { said = 'Add at least one item.'; return 'mitem'; }
+    if (!/^\d{4}-\d\d-\d\d$/.test(date)) { said = 'Pick a date.'; return 'mdate'; } if (s !== 'done' && date < K.today()) { said = 'This date has passed. Pick a later date, or choose Paid and already delivered.'; return 'mdate'; }
+    if (mode !== 'pickup' && (v('mfee') === '' || !Number.isInteger(fee) || fee < 0 || fee > 5000)) { said = 'Enter the delivery charge. Use 0 if it’s free.'; return 'mfee'; }
+    const id = K.newId(), b = writeBatch(db), base = {items: JSON.stringify(man), total: manTotal(), date, slot: draft.mslot || 'any', mode, created: serverTimestamp()};
+    // a past order counts as a sale on its own date
+    const paidAt = s === 'confirmed' ? {} : {paidAt: date < K.today() ? Date.parse(date + 'T12:00:00+05:30') : now()};
+    const o = {...base, name: v('mname'), phone, address: mode === 'pickup' ? '' : v('maddress'), area: mode === 'pickup' ? '' : v('marea'), note: v('mnote'), source: draft.mfrom || 'phone', ...paidAt};
+    b.set(doc(db, 'orders/' + id), o); b.set(doc(db, 'track/' + id), {...base, status: s, updated: now(), delivery: fee, ...(pay.upi ? {upi: pay.upi, upiName: pay.upiName || ''} : {})}); if (s === 'done') makeUse(b, id, o);
+    if (known) known[id] = []; await b.commit();
+    clear(...Object.keys(draft).filter(k => /^m(from|name|phone|item|qty|date|slot|mode|address|area|fee|note|state|x-)/.test(k))); man = null; if (s === 'done') open.old = true; else tell = id; jump = 'o-' + id; said = `Order ${K.code(id)} saved.`;
+  },
+  async copymsg({id}) { try { await navigator.clipboard.writeText(message(id)); said = 'Message copied. Paste it in your chat with the customer.'; } catch { said = 'This browser didn’t allow copying.'; } },
+  show: d => { tab = 'orders'; man = null; delete draft.find; jump = 'o-' + d.id; if (closedStates.includes(st(d.id))) open.old = true; }, person: d => { tab = 'people'; man = null; delete draft.find; open['c' + d.phone] = true; jump = 'c-' + d.phone; }, recipes: () => { tab = 'stock'; part = 'recipes'; rec = null; scrollTo(0, 0); },
   async bought({id}) { const v = draft['got-' + id] ?? document.getElementById('got-' + id).value; if (!okNum(v) || !+v) { said = 'Enter how much you bought.'; return 'got-' + id; } await saveKit([['items', id, 'have'], increment(+v)]); clear('got-' + id); said = `${kit.items[id].name} added to stock.`; },
   async copylist() { const t = C.shopping(toMake(), kit, until()).filter(x => x.buy).map(x => `${x.name}: ${C.amount(x.buy, x.unit)}`).join('\n'); try { await navigator.clipboard.writeText(t); said = 'Shopping list copied. Paste it anywhere.'; } catch { said = 'This browser didn’t allow copying.'; } },
   async starter() { const a = [['Cream cheese', 'g'], ['Dark chocolate', 'g'], ['White chocolate', 'g'], ['Milk chocolate', 'g'], ['Nutella', 'g'], ['Lotus Biscoff', 'g'], ['Millet flour', 'g'], ['Blueberries', 'g'], ['Coconut', 'g'], ['Nuts', 'g'], ['Popcorn', 'g']]; await saveKit(...a.filter(([n]) => !taken(n)).map(([name, unit]) => [['items', newKey()], {name, unit, have: 0, low: 0}])); said = 'Added. Tap each one to enter how much you have.'; },
@@ -275,7 +320,7 @@ const acts = {
   async droprec() { await saveKit([['recipes', rec.key], deleteField()]); rec = null; said = 'Recipe deleted.'; },
   async note({phone}) { const n = (draft['note-' + phone] ?? '').trim(); if (draft['note-' + phone] === undefined) { said = 'Nothing changed.'; return; } n ? await setDoc(doc(db, 'crm/' + phone), {note: n}) : await deleteDoc(doc(db, 'crm/' + phone)); clear('note-' + phone); said = 'Note saved. Only you can see it.'; },
   csv() {
-    const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, a = sales(...range()), out = [['Paid on', 'Order', 'Customer', 'Phone', 'Items', 'For date', 'Bakes (Rs)', 'Delivery (Rs)', 'Status'], ...a.map(o => [paidDay(o), K.code(o.id), o.name, o.phone, K.lines(o.items).map(i => `${i.q} x ${i.n}${i.d ? ` (${i.d})` : ''}`).join('; '), o.date, o.total, tracks[o.id]?.delivery || 0, STATE[o.s]])].map(x => x.map(cell).join(',')).join('\r\n');
+    const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, a = sales(...range()), out = [['Paid on', 'Order', 'Customer', 'Phone', 'Items', 'For date', 'Bakes (Rs)', 'Delivery (Rs)', 'Status', 'Came from'], ...a.map(o => [paidDay(o), K.code(o.id), o.name, o.phone, K.lines(o.items).map(i => `${i.q} x ${i.n}${i.d ? ` (${i.d})` : ''}`).join('; '), o.date, o.total, tracks[o.id]?.delivery || 0, STATE[o.s], FROM[o.source] || 'Website'])].map(x => x.map(cell).join(',')).join('\r\n');
     const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob(['\ufeff' + out], {type: 'text/csv'})); l.download = `bees-sales-${K.today()}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); said = 'Downloaded.';
   }, more: d => { open[d.id] = open[d.id] === d.part ? '' : d.part; open['del' + d.id] = false; }, sure: d => { open['del' + d.id] = true; }, old: () => { open.old = !open.old; }, told: () => { tell = ''; },
   async accept({id}) {
@@ -314,6 +359,7 @@ app.addEventListener('click', async e => {
 });
 app.addEventListener('input', e => { const k = e.target.dataset.draft; if (k) draft[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'find') filter(); const u = e.target.dataset.rec; if (u && rec) u === 'makes' ? rec.makes = e.target.value : rec.uses[u] = e.target.value; });
 app.addEventListener('change', async e => {
+  if ('redraw' in e.target.dataset) { render(); return; }
   if (rec && e.target.value && 'pick' in e.target.dataset) { const id = e.target.value; rec.uses[id] = ''; render(); document.getElementById('u-' + id)?.focus(); return; }
   if (rec && e.target.value && 'copy' in e.target.dataset) { const x = kit.recipes[e.target.value]; rec.makes = x.makes; rec.uses = {...x.uses}; render(); return; }
   const {sold} = e.target.dataset, pick = 'pickup' in e.target.dataset; if (!sold && !pick) return;
@@ -325,6 +371,6 @@ app.addEventListener('submit', async e => {
   try { await (fresh ? createUserWithEmailAndPassword : signInWithEmailAndPassword)(auth, m, p); } catch (x) { said = mistakes[x.code] || 'That didn’t work. Try again.'; login(); document.querySelector('#email').value = m; document.querySelector('#pass').focus(); }
 });
 for (const n of ['online', 'offline']) addEventListener(n, () => { online = n === 'online'; render(); });
-setInterval(() => { if (owner && ['orders', 'home'].includes(tab) && !document.hidden && !busy) render(); }, 60000);
+setInterval(() => { if (owner && !man && ['orders', 'home'].includes(tab) && !document.hidden && !busy) render(); }, 60000);
 if ('serviceWorker' in navigator && !EMU) navigator.serviceWorker.register('seller-sw.js').catch(() => {});
 onAuthStateChanged(auth, enter);
