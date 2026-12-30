@@ -3,7 +3,7 @@ import json,re,shutil,subprocess,sys,datetime
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent; url=sys.argv[1].rstrip('/'); D=R/'dist'
 shutil.rmtree(D,ignore_errors=True); shutil.copytree(R/'src',D)
-for src,out in(('seller/main.js','seller.js'),('account/main.js','account.js'),('account/me.js','me.js')): subprocess.run(['npx','esbuild',src,'--bundle','--minify','--format=esm','--target=es2021',f'--outfile={D}/{out}','--log-level=error'],cwd=R,check=True)
+for src,out in(('seller/main.js','seller.js'),('account/main.js','account.js'),('account/me.js','me.js'),('box/main.js','box.js')): subprocess.run(['npx','esbuild',src,'--bundle','--minify','--format=esm','--target=es2021',f'--outfile={D}/{out}','--log-level=error'],cwd=R,check=True)
 M=json.loads(subprocess.check_output(['node','-e',"global.window={};require('./src/settings.js');console.log(JSON.stringify(window.BEES))"],cwd=R))
 offer=lambda n,p,d='':{"@type":"Offer","price":p,"priceCurrency":"INR","itemOffered":{"@type":"Product","name":n,**({"description":d} if d else {})}}
 ld={"@context":"https://schema.org","@type":"Bakery","name":"Bee's Subtly Sweet","url":url+'/',"image":url+"/share.jpg","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressRegion":"Tamil Nadu","addressCountry":"IN"},"areaServed":"Chennai","priceRange":"₹50 to ₹300","sameAs":["https://www.instagram.com/bees.subtly.sweet"],
