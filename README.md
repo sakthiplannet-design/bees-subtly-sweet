@@ -31,3 +31,7 @@ Use the real web address in the build command once it is connected.
 - `account/` is the customer login (`account.html`): a username and password, or Google once `google: true` is set in `src/settings.js` and Google is turned on in Firebase. The secret question reset is explained in `account/secret.js` and limited by `firestore.rules`.
 - `seller/` is the owner's dashboard (`seller.html`): orders, baking list, stock, recipes, customers and sales. `seller/kitchen.js` does the ingredient sums.
 - Collections: `orders`, `track`, `customers`, `crm` (owner's notes), `kitchen/main` (ingredients and recipes), `usage` (stock used by finished orders), `recover`, `recoverkey`, `tries`, `guesses` (password reset).
+
+## Publishing
+
+Every push to `main` publishes the website and `firestore.rules` through `.github/workflows/publish.yml`. No key is stored: `tools/cloud-setup.sh` was run once to let this repository's main branch publish. Run `npm test` before pushing. Login settings (`auth` in `firebase.json`) are not published this way.

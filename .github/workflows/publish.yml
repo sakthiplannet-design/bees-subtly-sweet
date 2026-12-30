@@ -1,6 +1,8 @@
 # Publishes the website and database rules. Needs tools/cloud-setup.sh to have been run once.
 name: Publish website
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
