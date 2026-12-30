@@ -43,7 +43,7 @@ function pour(cv){
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
 /* ---------- film: each clip plays once when it comes into view and rests on its last frame ---------- */
-const hero=$('#hero'),duo=$('#duo'),ta=$('.ta'),tb=$('.tb'),fall=[...document.querySelectorAll('.fall img')],bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
+const hero=$('#hero'),bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
 function film(v,last){if(still){v.removeAttribute('preload');v.poster=last;v.preload='none';return}
  let went=false;new IntersectionObserver(([e])=>{if(e.isIntersecting&&!went){went=true;v.play().catch(()=>{went=false})}else if(!e.isIntersecting&&!v.ended&&!v.paused)v.pause(),went=false},{threshold:.35}).observe(v)}
 film($('#pourclip'),'img/pour-last.webp');film($('#cookieclip'),'img/cookie-last.webp');
@@ -63,7 +63,7 @@ const chips=(el,a,type,name,on,price)=>el.insertAdjacentHTML('beforeend',a.map(x
 
 const flav=$('.flav'),sp=pour($('#sauce'));let sT=0,sFrom='#2E140C',sOn=false;
 function setFlav(first){const f=by(FL,S.fl);$('#fname').textContent=f.name+' cheesecake';flav.style.color=f.text;
- $('#cake').innerHTML=f.photo?`<img src="${f.photo}" width="1000" height="1000" alt="${f.name} cheesecakes in foil trays">`:`<svg viewBox="0 0 600 600" role="img" aria-label="Drawing of a ${f.name} cheesecake on a rose china plate">${plateArt('')}<image x="120" y="120" width="360" height="360" href="${f.drawing}"/></svg>`;
+ $('#cake').innerHTML=f.photo?`<img src="${f.photo}" width="800" height="548" alt="${f.name} cheesecake in a foil tray">`:`<svg viewBox="0 0 600 600" role="img" aria-label="Drawing of a ${f.name} cheesecake on a rose china plate">${plateArt('')}<image x="120" y="120" width="360" height="360" href="${f.drawing}"/></svg>`;
  $('#fcap').textContent=f.photo?'':'Drawing, photo coming soon';
  flav.style.setProperty('--sel',f.text);flav.style.setProperty('--selink',f.sauce);
  $('#cprice').textContent=rs(by(SZ,S.sz).price);
@@ -72,7 +72,7 @@ function setFlav(first){const f=by(FL,S.fl);$('#fname').textContent=f.name+' che
 function sauce(now){if(!sOn)return;const f=by(FL,S.fl),k=(now-sT)/1500,p=1-Math.pow(1-clamp(k),2.2);
  sp(p,now/1000,hex(f.sauce),1-ss(.7,1,k));if(k>=1){flav.style.background=f.sauce;sp(0,now/1000);sOn=false}}
 
-/* ---------- cookie builder: plate drawn after the rose china in the photos ---------- */
+/* ---------- cookies: plate for drawings, after the rose china in the photos ---------- */
 function plateArt(id){let o='';const pt=(r,a)=>[300+r*Math.cos(a),300+r*Math.sin(a)];
  const scal=(R,d)=>{let s='';for(let i=0;i<=180;i++){const a=i/180*6.28318,[x,y]=pt(R+d*Math.cos(a*8),a);s+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return s+'Z'};
  o+=`<g id="${id}"><path d="${scal(289,7)}" fill="#C08A2E"/><path d="${scal(284,7)}" fill="#fff"/><circle cx="300" cy="300" r="246" fill="none" stroke="#1d1a18" stroke-width="17"/>`;
@@ -80,24 +80,12 @@ function plateArt(id){let o='';const pt=(r,a)=>[300+r*Math.cos(a),300+r*Math.sin
  for(let i=0;i<8;i++){const a=i/8*6.28318,[x,y]=pt(246,a),d=a*57.3;
   o+=`<g transform="translate(${x} ${y}) rotate(${d})"><path d="M-20 0q-16 16-6 34M-20 0q-16-16-6-34" stroke="#7da04a" stroke-width="3" fill="none"/><ellipse cx="-24" cy="17" rx="4" ry="8" fill="#8fb558"/><ellipse cx="-24" cy="-17" rx="4" ry="8" fill="#8fb558"/><circle r="17" fill="#EE7F9D"/><circle r="11" cx="-1" cy="1" fill="#F7A9BD"/><path d="M-5 2a6 6 0 1 1 7 5" fill="none" stroke="#D65479" stroke-width="2.500"/><circle cx="-34" r="6" fill="#F7A9BD"/></g>`}
  o+=`<circle cx="300" cy="300" r="196" fill="#F6F1EC"/><circle cx="300" cy="300" r="190" fill="#fff"/></g><ellipse cx="312" cy="318" rx="176" ry="172" fill="#5a2a1a" opacity=".28"/>`;return o}
-function china(){const o=plateArt('plate')+`<g id="ck"><image id="cimg" x="120" y="120" width="360" height="360"/><g id="tops"></g></g>`;
- $('#china').innerHTML=o}
-const ZIG=(dx,dy,s)=>{let d=`M${168+dx} ${250+dy}`;for(let i=0;i<9;i++){const x=184+i*29+dx,up=i%2,h=Math.sqrt(Math.max(0,1-((x-300)/158)**2))*142;d+=`Q${x-10} ${300+(up?-h:h)*s-(up?16:-16)} ${x+6} ${300+(up?-h:h)*s}T${x+16} ${300}`}return d};
-const NUTS=[[222,236],[258,204],[338,214],[384,262],[372,340],[318,384],[250,372],[212,310],[290,254],[348,296],[282,334],[320,170]];
-const TOP={cheese:()=>`<g class="blob"><path d="M300 236c38-4 66 22 64 58 4 34-24 66-62 66-42 2-70-28-66-64 0-36 26-60 64-60z" fill="#F7EBCB"/><path d="M300 242c33-3 58 19 56 51 3 30-21 58-54 58-37 2-61-25-58-56 0-32 23-53 56-53z" fill="#FFFAEA"/><path d="M302 262c22 0 36 16 34 34s-16 30-34 30-30-14-28-28 12-22 26-22 18 10 16 18-8 10-12 8" fill="none" stroke="#EBD9AE" stroke-width="7" stroke-linecap="round"/><path d="M262 272c6-12 16-18 28-19" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g>`,
- drizzle:(d,a,b,c)=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="pipe" pathLength="1" stroke-dasharray="1" d="${d}" stroke="${a}" stroke-width="13" transform="translate(2 3)"/><path class="pipe" pathLength="1" stroke-dasharray="1" d="${d}" stroke="${b}" stroke-width="11"/><path class="pipe" pathLength="1" stroke-dasharray="1" d="${d}" stroke="${c}" stroke-width="2.500" transform="translate(-2 -3)"/></g>`,
- white:()=>TOP.drizzle(ZIG(0,0,.8),'#8b6b3c88','#FBF0CF','#fff'),
- darkc:()=>`<g transform="rotate(62 300 300)">${TOP.drizzle(ZIG(0,0,.88),'#1a080455','#3A1A10','#9b6a55')}</g>`,
- nuts:()=>NUTS.map(([x,y],i)=>`<g class="drop" style="animation-delay:${i*45}ms"><g transform="translate(${x} ${y}) rotate(${i*67})"><path d="M-14-6l9-7 14 3 6 9-8 10-15 1-7-8z" fill="#8a5a25" transform="translate(2 4)" opacity=".6"/><path d="M-14-6l9-7 14 3 6 9-8 10-15 1-7-8z" fill="#E9C48A"/><path d="M-14-6l9-7 14 3-7 8-12 2z" fill="#F8E2B6"/></g></g>`).join('')};
-let shown=[],turn=0;
-function setCookie(kind){const b=by(BS,S.base),im=$('#cimg'),t=$('#tops');
- if(kind!=='adds'){im.setAttribute('href',`img/${b.id}.webp`);im.setAttribute('href',`img/${b.id}.webp`);turn+=45;if(kind)$('#plate').style.transform=`rotate(${turn}deg)`;
-  if(kind){const c=$('#ck');c.classList.remove('spin');void c.getBoundingClientRect();c.classList.add('spin')}}
- for(const a of AD){let g=t.querySelector(`[data-a=${a.id}]`);const on=S.adds.includes(a.id);
-  if(on&&!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.a=a.id;g.innerHTML=TOP[a.id]();
-   const after=[...t.children].find(c=>AD.findIndex(x=>x.id===c.dataset.a)>AD.indexOf(a));t.insertBefore(g,after||null)}
-  if(!on&&g)g.remove()}
- $('#kprice').textContent=rs(cookieP())}
+/* the photo of the chosen cookie; one without a photo yet gets a drawing on the plate */
+function setCookie(kind){$('#kprice').textContent=rs(cookieP());if(kind==='adds')return;
+ const b=by(BS,S.base),c=$('#ck');
+ c.innerHTML=b.photo?`<img src="${b.photo}" alt="${b.name} millet cookie">`:`<svg viewBox="0 0 600 600" role="img" aria-label="Drawing of a ${b.name} cookie on a rose china plate">${plateArt('')}<image x="120" y="120" width="360" height="360" href="img/${b.id}.webp"/></svg>`;
+ c.classList.toggle('cut',!!b.cut);$('#kcap').textContent=b.photo?`Shown with ${b.shown}`:'Drawing, photo coming soon';
+ if(kind){c.classList.remove('spin');void c.offsetWidth;c.classList.add('spin')}}
 const cookieP=()=>by(BS,S.base).price+S.adds.reduce((s,i)=>s+by(AD,i).price,0);
 
 /* ---------- popcorn cookies: circle physics you can poke ---------- */
@@ -132,7 +120,8 @@ function setPop(){$('#grams').textContent=S.g*100+'g';$('#pprice').textContent=r
 /* ---------- box and order ---------- */
 const FIELDS=['who','phone','when','address','area','note'],sum=()=>S.box.reduce((s,i)=>s+i.q*K.item(i.k).p,0),out=i=>K.needs(i.k).some(x=>shop.soldOut.includes(x));
 function drawBox(){S.box=S.box.filter(i=>i&&i.q>0&&K.item(i.k));$('#count').textContent=S.box.reduce((s,i)=>s+i.q,0);$('#total').textContent=rs(sum());
- $('#items').innerHTML=S.box.length?S.box.map((i,k)=>{const{n,d,p}=K.item(i.k);return`<li><span>${n}<small>${d}</small>${out(i)?'<small class="bad">Sold out. Please remove it.</small>':''}</span><span class="step"><button data-k="${k}" data-d="-1" aria-label="One less ${n}">−</button><output>${i.q}</output><button data-k="${k}" data-d="1" aria-label="One more ${n}">+</button></span><b>${rs(i.q*p)}</b></li>`}).join(''):'<li class="none">Nothing here yet. Add a cheesecake or build a cookie.</li>';
+ $('#items').innerHTML=S.box.length?S.box.map((i,k)=>{const{n,d,p}=K.item(i.k);return`<li><span>${n}<small>${d}</small>${out(i)?'<small class="bad">Sold out. Please remove it.</small>':''}</span><span class="step"><button data-k="${k}" data-d="-1" aria-label="One less ${n}">−</button><output>${i.q}</output><button data-k="${k}" data-d="1" aria-label="One more ${n}">+</button></span><b>${rs(i.q*p)}</b></li>`}).join(''):'';
+ const e=!S.box.length;$('#empty').hidden=$('#emptypic').hidden=!e;$('#items').hidden=$('#sumline').hidden=$('#form').hidden=e;$('#order .two').classList.toggle('none',e);
  keep()}
 function keep(){try{localStorage.setItem('bees-box',JSON.stringify({box:S.box,who:S.who,phone:S.phone,address:S.address,area:S.area}))}catch{}}
 const firstDay=()=>{let d=K.today(shop.noticeDays);while(shop.closed.includes(d))d=K.add(d,1);return d};
@@ -145,6 +134,7 @@ function missing(){if(!shop.open)return['#paused','We’re not taking orders rig
 function applyShop(s){shop={...K.defaults(),...s};
  for(const[box,pre]of[['#flavs','cake'],['#bases','cookie'],['#adds','add'],['#coats','pop']])for(const i of document.querySelectorAll(box+' input')){const o=shop.soldOut.includes(pre+':'+i.value);i.disabled=o;i.parentNode.classList.toggle('out',o);if(o&&i.type==='checkbox')i.checked=false}
  for(const a of document.querySelectorAll('.item')){const o=document.getElementById(a.dataset.pick).disabled;a.classList.toggle('gone',o)}
+ for(const b of document.querySelectorAll('.quick')){const k=b.dataset.k,o=out({k}),{n,d,p}=K.item(k),w=k.startsWith('cake')?'pastry':k.startsWith('pop')?'100g':'one';b.disabled=o;b.textContent=o?'Sold out':`Add ${w}, ${rs(p)}`;b.setAttribute('aria-label',o?`${n}, sold out`:`Add ${w}, ${n}, ${rs(p)}`)}
  for(const[box,btn]of[['#flavs','#cadd'],['#bases','#kadd'],['#coats','#padd']]){const now=$(box+' :checked');if(now&&now.disabled){const n=$(box+' input:not(:disabled)');if(n){n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}))}}
   const none=!$(box+' input:not(:disabled)');$(btn).disabled=none;$(btn).textContent=none?'Sold out':'Add to box'}
  const a=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);if(a.join()!==S.adds.join()){S.adds=a;setCookie('adds')}
@@ -195,6 +185,7 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  $('#adds').addEventListener('change',()=>{S.adds=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);setCookie('adds')});
  $('#coats').addEventListener('change',e=>{S.coat=e.target.value;for(const b of B){b.vy-=5+Math.random()*7;b.vx+=(Math.random()-.5)*5}rest=0});
  $('#less').onclick=()=>{S.g=Math.max(1,S.g-1);setPop()};$('#more').onclick=()=>{S.g=Math.min(10,S.g+1);setPop()};
+ for(const b of document.querySelectorAll('.quick'))b.onclick=()=>put(b.dataset.k,b);
  $('#cadd').onclick=e=>put(`cake:${S.fl}:${S.sz}`,e.currentTarget);
  $('#kadd').onclick=e=>put(`cookie:${S.base}:${AD.filter(a=>S.adds.includes(a.id)).map(a=>a.id).join('.')}`,e.currentTarget);
  $('#padd').onclick=e=>put(`pop:${S.coat}:${S.g}`,e.currentTarget);
@@ -202,15 +193,12 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  $('#form').addEventListener('submit',e=>{e.preventDefault();place()});
  const mine=K.mine();if(mine.length){$('#mine').hidden=false;$('#mine').innerHTML=`<a href="order.html#${mine[0]}">See your last order, ${K.code(mine[0])}</a>`}
  if(M.fssai){$('#fssai').hidden=false;$('#fssai').textContent='FSSAI registration '+M.fssai}
- china();setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
+ setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
 
 let lastY=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(seen){size();fill()}}});
 function loop(now){const vh=innerHeight,y=scrollY;
  if(y<vh*1.1&&!calm.matches)drift(now,y);
- const dt=duo.offsetTop,dh=duo.offsetHeight;if(y+vh>dt&&y<dt+dh&&!calm.matches){const q=1-Math.pow(1-clamp((y+vh*.85-dt)/(dh*.8)),3),o=1-q,c=(y+vh/2-dt-dh/2)/vh,t=now/1000;
-  ta.style.transform=`translate3d(${-60*o}%,${10*o-c*3}%,0) rotate(${-28*o-3}deg)`;tb.style.transform=`translate3d(${60*o}%,${10*o+c*3}%,0) rotate(${26*o+3}deg)`;
-  fall.forEach((b,i)=>{b.style.transform=`translate3d(0,${c*(-160-i*70)+Math.sin(t*.8+i*2)*9}px,0) rotate(${c*(i%2?90:-110)+i*40+Math.sin(t*.5+i)*8}deg)`})}
  if(Math.abs(y-lastY)>6){document.body.classList.toggle('down',y>lastY&&y>vh*.5);lastY=y}
  document.body.classList.toggle('quiet',$('#order').getBoundingClientRect().top<vh*.35);
  sauce(now);balls();requestAnimationFrame(loop)}

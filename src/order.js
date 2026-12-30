@@ -30,7 +30,7 @@ ${['new','confirmed'].includes(o.status)?o.cancelAsked?'<p class="notice">You as
 ${['done','declined','cancelled'].includes(o.status)?'<button class="add wa" data-do="again">Order this again</button>':''}
 <p class="help"><a href="account.html${K.wasIn()?'':'#new'}">${K.wasIn()?'See all my orders':'Create a login to keep all your orders in one place'}</a></p>`}
 async function load(){clearTimeout(timer);const me=id;
- try{const n=await K.get('track/'+me);if(me!==id)return;if(!n){page.innerHTML='<h1>We can’t find this order</h1><p class="sub">Check that you opened the whole link, or message us on WhatsApp.</p><a class="add wa" href="./">See the menu</a>';return}
+ try{const n=await K.get('track/'+me);if(me!==id)return;if(!n){page.innerHTML='<h1>We can’t find this order</h1><p class="sub">Check that you opened the whole link, or message us on WhatsApp.</p><a class="add dark wa" target="_blank" rel="noopener" href="'+esc(K.wa(M.whatsapp,'Hi Bee’s! I can’t open the link to my order.'))+'">Message us on WhatsApp</a><a class="line" href="./">See the menu</a>';return}
   const now=JSON.stringify(n);if(now!==last){last=now;o=n;draw()}}
  catch{if(!o)page.innerHTML='<h1>Your order didn’t load</h1><p class="sub">Check your internet. We’ll keep trying.</p>'}
  if(!document.hidden&&!(o&&['done','declined','cancelled'].includes(o.status)))timer=setTimeout(load,12000)}

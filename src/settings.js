@@ -11,17 +11,18 @@ window.BEES = {
   db: {project: 'bees-subtly-sweet', key: 'AIzaSyC32BgpfSvfdRPoH6esoU8f8jid-bxtgbo'},
   cheesecakes: {
     flavours: [
-      {id: 'dark', name: 'Dark chocolate', sauce: '#F6CDB7', text: '#3A160E', photo: 'img/dark.webp'},
-      {id: 'biscoff', name: 'Lotus Biscoff', sauce: '#F8CB85', text: '#3A160E', photo: 'img/biscoff.webp'},
+      {id: 'dark', name: 'Dark chocolate', sauce: '#F9CF78', text: '#3A160E', photo: 'img/m-dark.webp'},
+      {id: 'biscoff', name: 'Lotus Biscoff', sauce: '#F6CDB7', text: '#3A160E', photo: 'img/m-biscoff.webp'},
       {id: 'nutella', name: 'Nutella', sauce: '#EDC3A0', text: '#3A160E', drawing: 'img/cake-nutella.webp'},
       {id: 'plain', name: 'Plain', sauce: '#FBE6AE', text: '#3A160E', drawing: 'img/cake-plain.webp'},
     ],
     sizes: [{id: 'bento', name: 'Bento cake', price: 300}, {id: 'pastry', name: 'Pastry', price: 185}],
   },
   cookies: [
-    {id: 'redvelvet', name: 'Red velvet', price: 50},
-    {id: 'blueberry', name: 'Blueberry', price: 50},
-    {id: 'coconut', name: 'Coconut', price: 50},
+    // photo is a cut-out picture, shown says what is on the cookie in it, cut means the photo ends at the right edge; a cookie without a photo gets its drawing
+    {id: 'redvelvet', name: 'Red velvet', price: 50, photo: 'img/m-velvet.webp', shown: 'white chocolate'},
+    {id: 'blueberry', name: 'Blueberry', price: 50, photo: 'img/m-blueberry.webp', cut: true, shown: 'white chocolate and nuts'},
+    {id: 'coconut', name: 'Coconut', price: 50, photo: 'img/m-coconut.webp', cut: true, shown: 'white chocolate'},
     {id: 'brookie', name: 'Brookies', price: 60},
   ],
   addons: [
