@@ -3,12 +3,13 @@ import json,re,shutil,subprocess,sys,datetime
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent; url=sys.argv[1].rstrip('/'); D=R/'dist'
 shutil.rmtree(D,ignore_errors=True); shutil.copytree(R/'src',D)
+subprocess.run(['npx','esbuild','seller/main.js','--bundle','--minify','--format=esm','--target=es2021',f'--outfile={D}/seller.js','--log-level=error'],cwd=R,check=True)
 M=json.loads(subprocess.check_output(['node','-e',"global.window={};require('./src/settings.js');console.log(JSON.stringify(window.BEES))"],cwd=R))
 offer=lambda n,p,d='':{"@type":"Offer","price":p,"priceCurrency":"INR","itemOffered":{"@type":"Product","name":n,**({"description":d} if d else {})}}
 ld={"@context":"https://schema.org","@type":"Bakery","name":"Bee's Subtly Sweet","url":url+'/',"image":url+"/share.jpg","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressRegion":"Tamil Nadu","addressCountry":"IN"},"areaServed":"Chennai","priceRange":"₹50 to ₹300","sameAs":["https://www.instagram.com/bees.subtly.sweet"],
 "makesOffer":[offer(f"{f['name']} cheesecake, {s['name'].lower()}",s['price']) for f in M['cheesecakes']['flavours'] for s in M['cheesecakes']['sizes']]+[offer(c['name'].rstrip('s')+' millet cookie',c['price'],'About 40g') for c in M['cookies']]+[offer('Popcorn cookies, 100g',M['popcorn']['pricePer100g'])]}
 if M['whatsapp']: ld['telephone']='+'+M['whatsapp']
-t="Bee's Subtly Sweet, home bakery in Chennai"; d="Baked cheesecakes, millet cookies and popcorn cookies. Build your box and order on WhatsApp."
+t="Bee's Subtly Sweet, home bakery in Chennai"; d="Baked cheesecakes, millet cookies and popcorn cookies. Build your box and order online."
 head=f'''<link rel="canonical" href="{url}/">
 <meta property="og:type" content="website"><meta property="og:url" content="{url}/">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">

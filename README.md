@@ -4,15 +4,22 @@ Website for a home bakery in Chennai. Plain HTML, CSS and JavaScript, no framewo
 
 - `src/settings.js`: menu, prices, WhatsApp number, notice days, delivery areas, FSSAI number.
 - `src/`: the site. Open it with any local web server.
-- `firestore.rules`: the site can add orders to the `orders` collection; it can't read them. See them in the Firebase console.
+- `src/order.html`: the customer's order page: status, payment, cancel.
+- `seller/main.js`, `src/seller.html`: the seller's private page: orders, what to bake, shop settings.
+- `firestore.rules`: who can see and change what. `orders` holds customer details and only the seller can read it. `track` holds the status page, with no name, phone or address.
+
+## How an order moves
+
+`new` > `confirmed` (seller adds the delivery charge) > `paid` > `ready` > `done`. Or `declined` / `cancelled`.
 
 ## Test
 
-`npm i --no-save playwright && npx playwright install chromium`, then `node tools/test.js`.
+`npm install && npx playwright install chromium`, then `npm test`. It needs Java 25 or later for the local database.
 
 ## Put it online
 
 ```
+npm install
 python3 tools/build.py https://bees-subtly-sweet.web.app
 firebase deploy
 ```

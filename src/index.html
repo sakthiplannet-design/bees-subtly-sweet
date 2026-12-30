@@ -6,7 +6,7 @@
 <title>Bee's Subtly Sweet, home bakery in Chennai</title>
 <!--live-head-->
 <meta name="claude:search" content="Bee's Subtly Sweet bakery website, test version with WhatsApp ordering">
-<meta name="description" content="Baked New York cheesecakes from ₹185, millet cookies from ₹50 and popcorn cookies, home made in Chennai. Build your box and order on WhatsApp.">
+<meta name="description" content="Baked New York cheesecakes from ₹185, millet cookies from ₹50 and popcorn cookies, home made in Chennai. Build your box and order online.">
 <meta name="theme-color" content="#23607F">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/g.woff2" as="font" type="font/woff2" crossorigin>
@@ -96,20 +96,27 @@
 <div class="wrap two">
 <div>
 <h2>Your box</h2>
+<p id="mine" hidden></p>
 <ul id="items"></ul>
-<p class="total"><span>Total</span><i></i><b id="total">₹0</b></p>
+<p class="total"><span>Total before delivery</span><i></i><b id="total">₹0</b></p>
 </div>
 <form id="form" novalidate>
+<div id="paused" class="notice" hidden></div>
 <label for="who">Your name</label><input id="who" maxlength="60" autocomplete="name">
-<label for="when">Date you need it</label><input id="when" type="date">
-<label for="area">Area in Chennai</label><input id="area" maxlength="80" autocomplete="address-level3"><p id="areas" hidden></p>
+<label for="phone">WhatsApp number</label><input id="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="phonewhy"><p id="phonewhy" class="help">We confirm your order on this number.</p>
+<fieldset class="chips" id="modes" hidden><legend>How do you want it?</legend></fieldset>
+<label for="when">Date you need it</label><input id="when" type="date" aria-describedby="whenhelp"><p id="whenhelp" class="help"></p>
+<fieldset class="chips" id="slots"><legend>Best time</legend></fieldset>
+<div id="addr">
+<label for="address">Address</label><textarea id="address" rows="3" maxlength="300" autocomplete="street-address" placeholder="House or flat, street, landmark"></textarea>
+<label for="area">Area and pincode</label><input id="area" maxlength="80" aria-describedby="areas"><p id="areas" class="help" hidden></p>
+</div>
 <label for="note">Allergies or a message for us (optional)</label><input id="note" maxlength="300">
-<p class="mlabel">Your order message</p>
-<pre id="msg"></pre>
-<a class="add wa" id="send" href="https://wa.me/" target="_blank" rel="noopener">Order on WhatsApp</a>
+<button class="add" id="send">Place order</button>
 <p id="said" role="status"></p>
-<p>We reply to confirm the date and delivery charge. You pay by UPI after that. We keep your order details so we can bake and deliver it.</p>
-<button type="button" id="copy">Copy the message instead</button>
+<a class="wa2" id="direct" target="_blank" rel="noopener" hidden>Send the order on WhatsApp instead</a>
+<p id="after">You don’t pay now. We check your date first, then send you the total with delivery.</p>
+<p>We use your number and address only for your order.</p>
 </form>
 </div>
 </section>
@@ -126,6 +133,7 @@
 </div>
 </footer>
 <script src="settings.js"></script>
+<script src="shared.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

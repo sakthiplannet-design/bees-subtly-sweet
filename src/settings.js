@@ -1,7 +1,9 @@
 /* Everything the owner may want to change lives here. */
 window.BEES = {
   whatsapp: '919962263336', // order number with country code, digits only
-  noticeDays: 0,       // how many days ahead the earliest order date is
+  // These three are starting values. What the seller saves on the orders page (seller.html) is used instead.
+  noticeDays: 1,       // how many days ahead the earliest order date is
+  pickup: false,       // true lets customers choose to collect the order
   areas: '',           // delivery areas to show under the form, for example 'Adyar, Velachery and Guindy'
   fssai: '',           // FSSAI registration number, shown at the bottom of the page
   // Firebase database for orders. This key is meant to be public; firestore.rules decides what it can do.

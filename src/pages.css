@@ -1,0 +1,25 @@
+.track,.seller{background:var(--cream);color:var(--ink)}
+.wait{padding:40px 20px}.help{font-size:15px;margin:-4px 0 12px}.bad{color:var(--berry)!important;font-weight:600!important}
+.add.dark{background:var(--berry);color:#fff}.add:disabled,.pill:disabled,.line:disabled{opacity:.5}
+.line{justify-self:start;display:inline-block;min-height:44px;padding:9px 0;border:0;background:none;color:inherit;text-decoration:underline;font-weight:600;text-align:left}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.list li{display:flex;justify-content:space-between;gap:16px;font-weight:600}.list small{display:block;font-size:15px;font-weight:400}.list b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.list .sum{border-top:3px dotted #C79A4B;padding-top:12px;font-size:19px}
+.track header{background:var(--blue)}
+.track header a{display:block;max-width:640px;margin:auto;padding:44px 20px 18px;color:var(--cream);font:30px/1 Gloock,serif;text-decoration:none}
+.track main{max-width:640px;margin:auto;padding:32px 20px 72px;display:grid;gap:18px}
+.track h1{color:var(--blue);font-size:clamp(38px,9vw,56px);line-height:1.05}.track .code{font-weight:600}.track .sub{font-size:19px;margin-top:-6px}.track .help{margin-top:-8px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:6px 0;padding:0;position:relative}.steps::before{content:'';position:absolute;left:10%;right:10%;top:19px;border-top:4px dotted #C79A4B}
+.steps li{position:relative;display:grid;justify-items:center;gap:6px;font-size:13px;line-height:1.2;text-align:center}.steps i{width:18px;height:18px;margin:11px 0;border-radius:50%;background:var(--cream);border:3px solid #C79A4B}.steps .past i{background:#C79A4B}.steps .b{width:52px;height:40px}.steps .now{font-weight:700}
+.pay{display:grid;gap:12px;padding:24px 20px;border-radius:4px 24px 24px 24px;background:#D5E8C8}.pay .amount{font:52px/1 Gloock,serif}.pay b{overflow-wrap:anywhere}.pay .add{width:100%}.pay .help{margin:0}
+@media(hover:hover) and (pointer:fine){.phoneonly{display:none}}
+.seller main{max-width:720px;margin:auto;padding:0 16px 80px}.seller h2{font-size:32px;color:var(--blue);margin:28px 0 12px}
+.login{padding:12vh 0;max-width:420px;margin:auto;display:grid;gap:8px}.login h1{color:var(--blue);font-size:42px;line-height:1.05}.login p{margin-bottom:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;margin:0 -16px;padding:10px 16px;background:var(--blue)}.tabs button{flex:1;min-height:46px;border:0;border-radius:23px;background:none;color:var(--cream);font-weight:600}.tabs [aria-current]{background:var(--cream);color:var(--ink)}.tabs b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--gold);color:var(--ink)}
+.seller #said{padding-top:10px;scroll-margin-top:70px}.view{display:grid;gap:10px}.view>.add{justify-self:start}
+.seller input:not([type=checkbox]){min-height:50px;width:100%;padding:0 14px;border:2px solid #33231a55;border-radius:10px;background:#fff;font-size:17px}
+.card{display:grid;gap:12px;padding:18px;margin-bottom:14px;background:#fff;border-radius:4px 20px 20px 20px;border:1px solid #33231a22}.card header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.card h3{margin:0;font-size:22px}.card header span{font-size:15px;white-space:nowrap}
+.state{font-weight:600;color:var(--blue)}.state.hot{color:var(--berry)}.due{font-size:19px;font-weight:700}.due.late{color:var(--berry)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row input{flex:1 1 160px}.pill{display:inline-grid;place-items:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:24px;background:none;color:var(--ink);font-weight:600;text-decoration:none}.pill.hot{background:#1F6B3A;border-color:#1F6B3A;color:#fff}
+.acts,.card .sub{display:grid;gap:8px}.acts:empty{display:none}.card .sub{padding-top:12px;border-top:3px dotted #C79A4B}.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:24px;height:24px;accent-color:var(--berry)}
+.seller .chips{--sel:var(--berry);--selink:#fff}.bake li{justify-content:start}.bake b{min-width:3.2em;font-size:22px;line-height:1.2;color:var(--berry)}summary{min-height:48px;font-weight:600;padding:12px 0;cursor:pointer}
+.seller a{color:var(--blue)}.seller a.pill{color:var(--ink)}.seller a.pill.hot{color:#fff}

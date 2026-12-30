@@ -57,7 +57,8 @@ function trail(now){const k=calm.matches?1:ss(400,2900,now-born),l=L*k,a=tp.getP
 
 /* ---------- cheesecakes ---------- */
 const M=window.BEES,FL=M.cheesecakes.flavours,SZ=M.cheesecakes.sizes,BS=M.cookies,AD=M.addons,CO=M.popcorn.coats,PP=M.popcorn.pricePer100g;
-let S={fl:'dark',sz:'bento',base:'redvelvet',adds:[],coat:'dark',g:1,box:[],who:'',when:'',area:'',note:''};
+let S={fl:'dark',sz:'bento',base:'redvelvet',adds:[],coat:'dark',g:1,box:[],who:'',phone:'',when:'',slot:'any',mode:'delivery',address:'',area:'',note:''};
+const K=window.KIT;let shop=K.defaults();
 const by=(a,i)=>a.find(x=>x.id===i);
 const chips=(el,a,type,name,on,price)=>el.insertAdjacentHTML('beforeend',a.map(x=>`<label><input type="${type}" name="${name}" value="${x.id}" id="${name}-${x.id}" ${on(x)?'checked':''}>${x.name}${price?` <small>${price(x)}</small>`:''}</label>`).join(''));
 
@@ -129,24 +130,43 @@ for(const n of['pointerup','pointercancel'])bc.addEventListener(n,()=>{held=null
 new IntersectionObserver(([e])=>{near=e.isIntersecting;if(e.intersectionRatio>.35&&!seen){seen=true;size();fill()}},{threshold:[0,.36]}).observe(pops);
 function setPop(){$('#grams').textContent=S.g*100+'g';$('#pprice').textContent=rs(PP*S.g);if(seen)fill()}
 
-/* ---------- box and order message ---------- */
-function drawBox(){const n=S.box.reduce((s,i)=>s+i.q,0),t=S.box.reduce((s,i)=>s+i.q*i.p,0);$('#count').textContent=n;$('#total').textContent=rs(t);
- $('#items').innerHTML=S.box.length?S.box.map((i,k)=>`<li><span>${i.n}<small>${i.d}</small></span><span class="step"><button data-k="${k}" data-d="-1" aria-label="One less ${i.n}">−</button><output>${i.q}</output><button data-k="${k}" data-d="1" aria-label="One more ${i.n}">+</button></span><b>${rs(i.q*i.p)}</b></li>`).join(''):'<li class="none">Nothing here yet. Add a cheesecake or build a cookie.</li>';
- msg()}
-// Each order is saved once under a short code that is also in the WhatsApp message. If saving fails, WhatsApp still opens.
-let code='',saved='';
-function save(){const body=JSON.stringify([S.box,S.who,S.when,S.area,S.note]);if(!M.db||body===saved)return;
- code='BS-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[b%32]).join('');saved=body;msg();
- const str=v=>({stringValue:v}),root=`projects/${M.db.project}/databases/(default)/documents`;
- fetch(`https://firestore.googleapis.com/v1/${root}:commit?key=${M.db.key}`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:`${root}/orders/${code}`,fields:{items:str(lines().join('\n').slice(0,3000)),total:{integerValue:String(sum())},date:str(S.when),area:str(S.area.trim()),name:str(S.who.trim()),note:str(S.note.trim())}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})})
- .then(r=>{if(!r.ok)saved=''}).catch(()=>saved='')}
-const lines=()=>S.box.map(i=>`${i.q} x ${i.n}${i.d?` (${i.d})`:''}: ${rs(i.q*i.p)}`),sum=()=>S.box.reduce((s,i)=>s+i.q*i.p,0);
-function msg(){const l=lines(),t=sum();let d='';if(S.when){const[y,m,a]=S.when.split('-').map(Number);d=new Date(y,m-1,a).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
- $('#msg').textContent=`Hi Bee’s! I’d like to order:\n${l.length?l.join('\n'):'(your items appear here)'}\nTotal: ${rs(t)}\nFor: ${d||'(date)'}\nArea: ${S.area||'(area)'}\nName: ${S.who||'(name)'}${S.note?'\nNote: '+S.note:''}${code?'\nOrder: '+code:''}`;
- $('#send').href=`https://wa.me/${M.whatsapp}?text=${encodeURIComponent($('#msg').textContent)}`;try{localStorage.setItem('bees-box',JSON.stringify({box:S.box,who:S.who,area:S.area}))}catch{}}
-function missing(){for(const k of['when','area'])$('#'+k).removeAttribute('aria-invalid');if(!S.box.length)return['#order','Add something to your box first.'];
- const lo=$('#when').min;if(!S.when||S.when<lo)return['#when',S.when?'Pick a later date.':'Pick the date you need it.'];if(!S.area.trim())return['#area','Tell us your area in Chennai.']}
-function put(n,d,p,btn){const h=S.box.find(i=>i.n===n&&i.d===d&&i.p===p);h?h.q++:S.box.push({n,d,p,q:1});carry(btn,drawBox)}
+/* ---------- box and order ---------- */
+const FIELDS=['who','phone','when','address','area','note'],sum=()=>S.box.reduce((s,i)=>s+i.q*K.item(i.k).p,0),out=i=>K.needs(i.k).some(x=>shop.soldOut.includes(x));
+function drawBox(){S.box=S.box.filter(i=>i&&i.q>0&&K.item(i.k));$('#count').textContent=S.box.reduce((s,i)=>s+i.q,0);$('#total').textContent=rs(sum());
+ $('#items').innerHTML=S.box.length?S.box.map((i,k)=>{const{n,d,p}=K.item(i.k);return`<li><span>${n}<small>${d}</small>${out(i)?'<small class="bad">Sold out. Please remove it.</small>':''}</span><span class="step"><button data-k="${k}" data-d="-1" aria-label="One less ${n}">−</button><output>${i.q}</output><button data-k="${k}" data-d="1" aria-label="One more ${n}">+</button></span><b>${rs(i.q*p)}</b></li>`}).join(''):'<li class="none">Nothing here yet. Add a cheesecake or build a cookie.</li>';
+ keep()}
+function keep(){try{localStorage.setItem('bees-box',JSON.stringify({box:S.box,who:S.who,phone:S.phone,address:S.address,area:S.area}))}catch{}}
+const firstDay=()=>{let d=K.today(shop.noticeDays);while(shop.closed.includes(d))d=K.add(d,1);return d};
+function dayProblem(){const lo=K.today(shop.noticeDays);if(!S.when)return'Pick the date you need it.';if(S.when<lo)return`We need more time. The earliest date is ${K.day(firstDay())}.`;
+ if(shop.closed.includes(S.when))return`We can’t take more orders for ${K.day(S.when)}. Please pick another date.`;if(S.when>K.today(180))return'Pick a date within the next 6 months.'}
+function missing(){if(!shop.open)return['#paused','We’re not taking orders right now.'];if(!S.box.length)return['#order','Add something to your box first.'];if(S.box.some(out))return['#order','Something in your box is sold out. Remove it to go on.'];
+ if(!S.who.trim())return['#who','Tell us your name.'];if(!K.phone(S.phone))return['#phone','Enter a 10-digit Indian mobile number.'];
+ const d=dayProblem();if(d)return['#when',d];
+ if(S.mode==='delivery'){if(S.address.trim().length<6)return['#address','Enter your full address.'];if(!/[1-9]\d{2}\s?\d{3}\b/.test(S.area))return['#area','Enter your area and 6-digit pincode.']}}
+function applyShop(s){shop={...K.defaults(),...s};
+ for(const[box,pre]of[['#flavs','cake'],['#bases','cookie'],['#adds','add'],['#coats','pop']])for(const i of document.querySelectorAll(box+' input')){const o=shop.soldOut.includes(pre+':'+i.value);i.disabled=o;i.parentNode.classList.toggle('out',o);if(o&&i.type==='checkbox')i.checked=false}
+ for(const[box,btn]of[['#flavs','#cadd'],['#bases','#kadd'],['#coats','#padd']]){const now=$(box+' :checked');if(now&&now.disabled){const n=$(box+' input:not(:disabled)');if(n){n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}))}}
+  const none=!$(box+' input:not(:disabled)');$(btn).disabled=none;$(btn).textContent=none?'Sold out':'Add to box'}
+ const a=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);if(a.join()!==S.adds.join()){S.adds=a;setCookie('adds')}
+ $('#when').min=K.today(shop.noticeDays);$('#when').max=K.today(180);$('#whenhelp').textContent='Earliest date: '+K.day(firstDay());
+ $('#paused').hidden=shop.open;$('#paused').textContent=shop.pausedNote||'We’re not taking orders right now. Please check again soon.';$('#send').disabled=!shop.open;
+ $('#modes').hidden=!shop.pickup;if(!shop.pickup)S.mode='delivery';$('#addr').hidden=S.mode!=='delivery';
+ $('#areas').hidden=!shop.areas;$('#areas').textContent='We deliver to '+shop.areas+'.';drawBox()}
+const loadShop=()=>K.get('shop/settings').then(s=>applyShop(s||{})).catch(()=>{});
+let tryId='',tryBody='';
+function fail(q,text){$('#said').textContent=text;const f=$(q);if(f.matches('input,textarea')){f.setAttribute('aria-invalid','true');f.focus()}else f.scrollIntoView()}
+async function place(){for(const k of FIELDS)$('#'+k).removeAttribute('aria-invalid');$('#direct').hidden=true;
+ let m=missing();if(m)return fail(...m);const b=$('#send');b.disabled=true;b.textContent='Placing your order';$('#said').textContent='';
+ try{await loadShop();b.disabled=true;m=missing();if(m)return fail(...m);
+  const del=S.mode==='delivery',o={items:JSON.stringify(S.box.map(i=>({k:i.k,q:i.q,p:K.item(i.k).p}))),total:sum(),date:S.when,slot:S.slot,mode:S.mode},who={name:S.who.trim(),phone:K.phone(S.phone),address:del?S.address.trim():'',area:del?S.area.trim():'',note:S.note.trim()};
+  // the same order keeps its id, so a retry after a lost connection can't place it twice
+  const body=JSON.stringify([o,who]);if(body!==tryBody){tryBody=body;tryId=K.newId()}
+  const r=await K.commit([K.create('orders/'+tryId,{...o,...who}),K.create('track/'+tryId,{...o,status:'new'})]);
+  if(r!==200&&r!==409){if(r===403){await loadShop();m=missing();if(m)return fail(...m)}throw r}
+  K.remember(tryId);S.box=[];S.note='';keep();location.href='order.html#'+tryId}
+ catch{$('#said').textContent='Your order wasn’t placed. Check your internet and try again.';$('#direct').hidden=false;$('#direct').href=K.wa(M.whatsapp,K.orderText({items:JSON.stringify(S.box.map(i=>({k:i.k,q:i.q,p:K.item(i.k).p}))),total:sum(),date:S.when,slot:S.slot,mode:S.mode,name:S.who,phone:K.phone(S.phone),address:S.address,area:S.area,note:S.note}))}
+ finally{b.disabled=!shop.open;b.textContent='Place order'}}
+function put(k,btn){const h=S.box.find(i=>i.k===k);h?h.q=Math.min(50,h.q+1):S.box.push({k,q:1});carry(btn,drawBox)}
 function carry(btn,done){const to=$('#box'),hit=()=>{done();to.classList.remove('hit');void to.offsetWidth;to.classList.add('hit')};if(calm.matches)return hit();
  const a=btn.getBoundingClientRect(),b=to.getBoundingClientRect(),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('class','fly');v.setAttribute('viewBox','-4 0 72 52');v.innerHTML='<use href="#bee" width="64" height="48"/>';document.body.append(v);
  const x0=a.left+a.width/2,y0=a.top,x1=b.left+b.width/2-30,y1=b.top+20,cx=(x0+x1)/2-Math.min(150,innerWidth*.35),cy=(y0+y1)/2,t0=performance.now();
@@ -159,24 +179,24 @@ function start(saved){let old;try{old=JSON.parse(localStorage.getItem('bees-box'
  chips($('#flavs'),FL,'radio','flavour',x=>x.id===S.fl);chips($('#sizes'),SZ,'radio','size',x=>x.id===S.sz,x=>rs(x.price));
  chips($('#bases'),BS,'radio','base',x=>x.id===S.base,x=>rs(x.price));chips($('#adds'),AD,'checkbox','addon',x=>S.adds.includes(x.id),x=>'+ '+rs(x.price));
  chips($('#coats'),CO,'radio','coat',x=>x.id===S.coat);
- for(const k of['who','when','area','note']){$('#'+k).value=S[k];$('#'+k).addEventListener('input',e=>{S[k]=e.target.value;$('#said').textContent='';e.target.removeAttribute('aria-invalid');msg()})}
- const d=new Date();d.setDate(d.getDate()+M.noticeDays);$('#when').min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ chips($('#slots'),K.slots,'radio','slot',x=>x.id===S.slot);chips($('#modes'),K.modes,'radio','mode',x=>x.id===S.mode);
+ for(const k of FIELDS){$('#'+k).value=S[k]||'';$('#'+k).addEventListener('input',e=>{S[k]=e.target.value;$('#said').textContent='';e.target.removeAttribute('aria-invalid');keep()})}
+ $('#when').addEventListener('change',()=>{const p=S.when&&dayProblem();if(p){$('#said').textContent='';$('#when').setAttribute('aria-invalid','true')}$('#whenhelp').textContent=p||'Earliest date: '+K.day(firstDay())});
+ $('#slots').addEventListener('change',e=>{S.slot=e.target.value});$('#modes').addEventListener('change',e=>{S.mode=e.target.value;$('#addr').hidden=S.mode!=='delivery'});
  $('#flavs').addEventListener('change',e=>{S.fl=e.target.value;setFlav()});
  $('#sizes').addEventListener('change',e=>{S.sz=e.target.value;$('#cprice').textContent=rs(by(SZ,S.sz).price)});
  $('#bases').addEventListener('change',e=>{S.base=e.target.value;setCookie('base')});
  $('#adds').addEventListener('change',()=>{S.adds=[...document.querySelectorAll('#adds :checked')].map(i=>i.value);setCookie('adds')});
  $('#coats').addEventListener('change',e=>{S.coat=e.target.value;for(const b of B){b.vy-=5+Math.random()*7;b.vx+=(Math.random()-.5)*5}rest=0});
  $('#less').onclick=()=>{S.g=Math.max(1,S.g-1);setPop()};$('#more').onclick=()=>{S.g=Math.min(10,S.g+1);setPop()};
- $('#cadd').onclick=e=>put(by(FL,S.fl).name+' cheesecake',by(SZ,S.sz).name,by(SZ,S.sz).price,e.currentTarget);
- $('#kadd').onclick=e=>put(by(BS,S.base).name.replace(/s$/,'')+' millet cookie',S.adds.map(i=>by(AD,i).name.toLowerCase()).join(', '),cookieP(),e.currentTarget);
- $('#padd').onclick=e=>put('Popcorn cookies',`${S.g*100}g, ${by(CO,S.coat).name.toLowerCase()} chocolate`,PP*S.g,e.currentTarget);
- $('#items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=S.box[b.dataset.k];i.q+=+b.dataset.d;if(i.q<1)S.box.splice(b.dataset.k,1);drawBox()});
- $('#form').addEventListener('submit',e=>e.preventDefault());
- $('#send').addEventListener('click',e=>{const m=missing();if(!m){$('#said').textContent='';save();return}e.preventDefault();$('#said').textContent=m[1];const f=$(m[0]);if(f.matches('input')){f.setAttribute('aria-invalid','true');f.focus()}else f.scrollIntoView()});
- $('#copy').onclick=()=>navigator.clipboard.writeText($('#msg').textContent).then(()=>$('#said').textContent='Copied. Paste it to us on Instagram or WhatsApp.',()=>$('#said').textContent='Copying is blocked here. Press and hold the message to copy it.');
- if(M.areas){$('#areas').hidden=false;$('#areas').textContent='We deliver to '+M.areas+'.'}
+ $('#cadd').onclick=e=>put(`cake:${S.fl}:${S.sz}`,e.currentTarget);
+ $('#kadd').onclick=e=>put(`cookie:${S.base}:${AD.filter(a=>S.adds.includes(a.id)).map(a=>a.id).join('.')}`,e.currentTarget);
+ $('#padd').onclick=e=>put(`pop:${S.coat}:${S.g}`,e.currentTarget);
+ $('#items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=S.box[b.dataset.k];i.q=Math.min(50,i.q+ +b.dataset.d);if(i.q<1)S.box.splice(b.dataset.k,1);drawBox()});
+ $('#form').addEventListener('submit',e=>{e.preventDefault();place()});
+ const mine=K.mine();if(mine.length){$('#mine').hidden=false;$('#mine').innerHTML=`<a href="order.html#${mine[0]}">See your last order, ${K.code(mine[0])}</a>`}
  if(M.fssai){$('#fssai').hidden=false;$('#fssai').textContent='FSSAI registration '+M.fssai}
- china();setFlav(true);setCookie();setPop();drawBox();path();requestAnimationFrame(loop)}
+ china();setFlav(true);setCookie();setPop();applyShop({});loadShop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShop()});path();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
 
 const loadLate=()=>{path();if(seen){size();fill()}};
