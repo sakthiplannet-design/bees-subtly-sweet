@@ -69,7 +69,7 @@ async function collect() { let n = 0; for (const id of K.mine()) if (await K.com
 async function enter(u) {
   user = u; if (hold) return; me = null; orders = null; clearTimeout(timer); draw(); if (!u) return;
   try { me = await K.get('customers/' + u.uid) || {}; } catch { said = 'Your account didn’t load. Check your internet and reload the page.'; me = null; page.innerHTML = `<h1>That didn’t load</h1>${status()}<button class="line" data-do="out">Log out</button>`; return; }
-  draw(); if (me.phone) { await collect(); load(); }
+  draw(); if (me.phone) { load(); collect().then(n => n && load()); }
 }
 
 /* ---------- actions ---------- */
