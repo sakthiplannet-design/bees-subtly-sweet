@@ -46,7 +46,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const hero=$('#hero'),bits=[...document.querySelectorAll('.float img')],still=calm.matches||navigator.connection?.saveData;
 function film(v,last){if(still){v.removeAttribute('preload');v.poster=last;v.preload='none';return}
  let went=false;new IntersectionObserver(([e])=>{if(e.isIntersecting&&!went){went=true;v.play().catch(()=>{went=false})}else if(!e.isIntersecting&&!v.ended&&!v.paused)v.pause(),went=false},{threshold:.35}).observe(v)}
-film($('#pourclip'),'img/pour-last.webp');film($('#cookieclip'),'img/cookie-last.webp');
+film($('#pourclip'),'img/pour-last.webp');film($('#cookieclip'),'img/cookie-wide-last.webp');
 const again=()=>{const v=$('#pourclip');v.currentTime=0;v.play().catch(()=>{})};$('#again').onclick=again;$('#again').hidden=still;$('#pourclip').addEventListener('click',()=>{if($('#pourclip').ended)again()});
 let mx=0,my=0,ex=0,ey=0;if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 function drift(now,y){ex+=(mx-ex)*.06;ey+=(my-ey)*.06;bits.forEach((b,i)=>{const d=1+(i*7%5)*.45,t=now/1000;b.style.transform=`translate3d(${ex*-38*d+Math.sin(t*.5+i*2)*7}px,${ey*-30*d-y*.09*d+Math.sin(t*.7+i)*10}px,0) rotate(${Math.sin(t*.3+i*1.7)*16+y*.05*(i%2?-1:1)}deg)`})}
@@ -177,7 +177,7 @@ function drawSix(){const n=six.at.filter(Boolean).length,full=n===6,sum=six.at.r
  [...$('#sixes').children].forEach((li,i)=>{const g=GB[i],q=six.at.filter(x=>x===g).length,o=sixOut(g),[face,less,more]=li.querySelectorAll('button');li.classList.toggle('on',q>0);li.classList.toggle('gone',o);
   li.querySelector('output').textContent=q;li.querySelector('.price').textContent=o?'Sold out':rs(K.item(g.item).p);less.disabled=!q;face.disabled=more.disabled=o||(six.own&&full)});
  $('#dots').innerHTML=six.at.filter(Boolean).map(g=>`<img src="img/box-${g.pic}.webp" alt="">`).join('')+'<i></i>'.repeat(6-n);
- $('#sixn b').textContent=n+' / 6 cookies';$('#sixno').hidden=!n;const b=$('#sixadd');b.disabled=!full;b.textContent=full?`Add all six, ${rs(sum)}`:`Choose ${6-n}${n?' more':' cookies'}`}
+ $('#sixn b').textContent=n?`${n} cookie${n>1?'s':''}`:'Up to 6 cookies';$('#sixno').hidden=!n;const b=$('#sixadd');b.disabled=!n||!six.own&&!full;b.textContent='Add to Cart'+(n?', '+rs(sum):'')}
 function sixPut(g){const i=six.at.indexOf(null);if(i<0)return;six.at[i]=g;six.gl?.put(i,g.pic,calm.matches);const li=$('#sixes').children[GB.indexOf(g)];li.classList.add('tap');setTimeout(()=>li.classList.remove('tap'),260);drawSix()}
 function sixTake(i){six.at[i]=null;six.gl?.take(i,calm.matches);drawSix()}
 function sixClear(){six.run++;six.at.forEach((g,i)=>g&&sixTake(i))}
@@ -189,7 +189,7 @@ function sixOwn(){if(six.own)return false;six.own=true;$('#sixn').setAttribute('
 $('#sixes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GB[b.closest('li').dataset.i];
  if(b.dataset.d==='1'){sixOwn();sixPut(g)}else{const i=six.at.lastIndexOf(g);six.own=true;six.run++;if(i>=0)sixTake(i);if(b.disabled)b.parentNode.lastElementChild.focus()}});
 $('#sixno').onclick=()=>{if(!sixOwn())sixClear();$('#sixes .step button:last-child:not(:disabled)')?.focus({preventScroll:true})};
-$('#sixadd').onclick=e=>{const b=e.currentTarget,picks=[...six.at];six.own=true;six.run++;carry(b,()=>{for(const g of picks){const h=S.box.find(i=>i.k===g.item);h?h.q=Math.min(50,h.q+1):S.box.push({k:g.item,q:1})}drawBox()});b.textContent='Added to your box';clearTimeout(six.said);six.said=setTimeout(drawSix,1800)};
+$('#sixadd').onclick=e=>{const b=e.currentTarget,picks=six.at.filter(Boolean);if(!picks.length)return;carry(b,()=>{for(const g of picks){const h=S.box.find(i=>i.k===g.item);h?h.q=Math.min(50,h.q+1):S.box.push({k:g.item,q:1})}drawBox()});six.own=true;sixClear();b.textContent='Added to cart';clearTimeout(six.said);six.said=setTimeout(drawSix,1800)};
 new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();
  import(new URL('box.js',document.baseURI)).then(m=>m.default($('#gift'),{name:'Bee’s Subtly Sweet',line:'Baked at home in Chennai',skins:Object.fromEntries(GB.map(g=>[g.pic,`img/tex-${g.pic}.webp`]))})).then(gl=>{six.gl=gl;gs.classList.add('live');six.at.forEach((g,i)=>g&&gl.put(i,g.pic,true));if(six.seen)sixShow()})
  .catch(()=>{$('#giftpic').src='img/gift-full.webp'})},{rootMargin:'900px 0px'}).observe(gs);

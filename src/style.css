@@ -62,8 +62,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .gone .shot{opacity:.45}
 .wings{transform-origin:33px 21px;animation:flap .12s linear infinite alternate}@keyframes flap{to{transform:scaleY(.55)}}
 .pin{position:sticky;top:0;height:100svh;overflow:hidden}
-.ribbon{position:relative;overflow:hidden;color:var(--berry);background:linear-gradient(#ECA7B4 70%,var(--rose))}
-.ribbon video{display:block;width:100%;height:auto;margin-top:calc(var(--rv)*-.3);--rv:100vw;-webkit-mask:linear-gradient(transparent 16%,#000 24%,#000 90%,transparent);mask:linear-gradient(transparent 16%,#000 24%,#000 90%,transparent)}
+.ribbon{position:relative;overflow:hidden;color:var(--berry);background:#EBA5B0}
+/* the clip is 1440 wide: its first 360 are plain pink, only shown on wide screens, where it melts into the page (art/cookie-blend.py) */
+.ribbon video{display:block;width:100%;height:auto;aspect-ratio:4/7;object-fit:cover;object-position:100% 50%;margin-top:calc(var(--rv)*-.3);--rv:100vw;-webkit-mask:linear-gradient(transparent 16%,#000 24%,#000 90%,transparent);mask:linear-gradient(transparent 16%,#000 24%,#000 90%,transparent)}
 .ribbon h2{position:relative;z-index:1;padding:72px 20px 0;max-width:9em}
 
 .flav{position:relative;overflow:hidden;background:#F9CF78;color:#3A160E;padding:72px 0 80px;transition:color .5s .25s}
@@ -89,7 +90,7 @@ legend{padding:0;margin-bottom:10px;font-weight:600}
 .add:active{transform:scale(.95)}
 
 /* box of six: cards on one side, an open box on the other (drawn by box/main.js) */
-.six{position:relative;overflow:hidden;color:#3A160E;background:linear-gradient(#F3A9B8,#FDF3EE 90px,#FFFAF4 40%);padding:76px 0 64px;--dark:#3A1B12}
+.six{position:relative;overflow:hidden;color:#3A160E;background:linear-gradient(#EBA5B0,#FDF3EE 90px,#FFFAF4 40%);padding:76px 0 64px;--dark:#3A1B12}
 .six .wrap{display:grid;grid-template-columns:minmax(0,1fr)}
 .six h2{font-size:clamp(40px,4.6vw,62px)}.six .top p:last-child{margin-top:10px;max-width:24em;text-wrap:balance}
 .script{font:400 46px/1 Script,cursive;color:#7A4B3C;margin:0 0 2px 4px;transform:rotate(-4deg);transform-origin:0 100%}
@@ -167,7 +168,7 @@ footer p{max-width:34em}footer a{display:inline-block;padding:8px 0;color:var(--
 .say{position:absolute;left:5vw;top:50%;translate:0 -41%;width:43vw;padding:0}.hero h1{font-size:min(8.6vw,19svh)}.lead{font-size:21px;margin-top:22px}.go{margin-top:30px}
 .float .p1{width:min(13vw,190px);left:-6vw;top:83%}.float .p2{width:120px;left:35vw;right:auto;top:9%}.float .p3{width:64px;left:46vw;top:80%}.float .p4{display:block;width:92px;left:24vw;top:88%;filter:blur(1.5px)}.float .p5{display:block;width:150px;right:-50px;top:66%}
 .menu{padding:120px 0 130px}.menu .wrap{padding:0 20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px;margin-top:52px}.item{font-size:20px}.shot{aspect-ratio:1.18}.t4 .food{width:60%}
-.ribbon{display:grid;grid-template-columns:minmax(0,1fr) min(50vw,760px);grid-template-rows:100%;align-items:center;padding-left:5vw;height:min(100svh,820px)}.ribbon h2{padding:0;font-size:clamp(48px,6vw,88px)}.ribbon video{height:100%;margin:0;object-fit:cover;object-position:50% 66%;-webkit-mask:linear-gradient(90deg,transparent,#000 3%);mask:linear-gradient(90deg,transparent,#000 3%)}
+.ribbon{display:grid;grid-template-columns:minmax(0,1fr) min(50vw,760px);grid-template-rows:100%;align-items:center;padding-left:5vw;height:min(100svh,820px);--cw:min(50vw,760px);background:linear-gradient(#EAA0AE,#EBA3AE 10%,#EBA5AF 20%,#EBA6B2 30%,#EEA9B5 42%,#EEA9B4 48%,#ECA7B2 60%,#EBA6B0 72%,#EAA4AE 84%) 0 66%/100% max(var(--cw)*1.75,100%)}.ribbon h2{padding:0;font-size:clamp(48px,6vw,88px)}.ribbon video{width:calc(var(--cw)*4/3);max-width:none;height:100%;aspect-ratio:auto;margin:0 0 0 calc(var(--cw)/-3);object-position:60% 66%;-webkit-mask:linear-gradient(90deg,transparent,#000 16%);mask:linear-gradient(90deg,transparent,#000 16%)}
 .flav,.build{padding:110px 0 130px}.build .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .six{padding:110px 0 100px}.six .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto 1fr;column-gap:20px}.six .pick{grid-column:1;margin-top:28px}.gift{grid-area:1/2/3/3;align-self:center;aspect-ratio:auto;height:min(720px,58vw);margin:0 calc(min(0px,(1240px - 100vw)/2) - 20px) 0 0}
 .script{font-size:60px}#sixes{gap:14px}#sixes .what{padding:10px 12px 0;font-size:15px}#sixes .what b{font-size:17px}#sixes .row{grid-template-columns:auto auto;align-items:center;justify-content:space-between;padding-top:2px}#sixes .price{padding-left:12px}#sixes .step button{width:34px}#sixes img{width:62%;margin:10px auto}
