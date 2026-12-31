@@ -15,7 +15,7 @@ document.currentScript.insertAdjacentHTML('afterend',`<section class="nyear" id=
 <p class="nycount" role="timer" aria-label="Time left until midnight in Chennai"><span><b></b>hours</span><span><b></b>minutes</span><span><b></b>seconds</span></p>
 <p class="nywish">Celebrate this New Year and all the festive occasions with something subtly sweet.</p>
 <p class="go"><a class="add" href="#menu">See the menu</a><button class="again" type="button">Light a firework</button></p></div>
-<div class="nytreat"><img src="img/newyear-cake.webp" width="760" height="1105" alt="Two-tier New Year cake with pink roses, gold leaf and three lit sparklers"><img class="lit" src="img/newyear-cake.webp" width="760" height="1105" alt=""></div>
+<div class="nytreat"><img src="img/newyear-cheesecake.webp" width="1000" height="617" alt="Our dark chocolate cheesecake with three lit sparklers"><img class="lit" src="img/newyear-cheesecake.webp" width="1000" height="617" alt=""></div>
 <canvas class="nyfront" aria-hidden="true"></canvas><div class="nyflash" aria-hidden="true"></div></section>`);
 const el=document.getElementById('newyear'),$=s=>el.querySelector(s),sky=$('.nysky'),front=$('.nyfront'),lit=$('.lit'),treat=$('.nytreat'),count=$('.nycount');
 const g=sky.getContext('2d'),f=front.getContext('2d'),film=document.createElement('canvas'),fx=film.getContext('2d');
@@ -72,7 +72,7 @@ function party(dt){const n=small?34:70;while(foil.length<n)foil.push(scrap(rnd(-
 
 /* ---------- sparklers on the cake, and after midnight sparks along the edges of 2027 ---------- */
 let sparks=[],edge=[],tips=[];
-const STICKS=[[.665,.262,.02],[.725,.25,.17],[.785,.262,.34]];
+const STICKS=[[.33,.2,-.1],[.51,.29,.02],[.7,.36,.12]];
 function spark(x,y,v,l,r=1.3,up=0){const a=rnd(TAU),m=v*Math.sqrt(rnd(.12,1));sparks.push({x,y,vx:Math.cos(a)*m,vy:Math.sin(a)*m-up,t:0,l:l*rnd(.5,1),r,fork:Math.random()<.22})}
 function twinkle(dt){f.setTransform(q,0,0,q,0,0);f.clearRect(0,0,W,H);const S=small?.75:1.1;
  for(const[bx,by,x,y]of tips){const o=f.createLinearGradient(bx,by,x,y);o.addColorStop(0,'#8d8078');o.addColorStop(.45,'#cbbfb2');o.addColorStop(.6,'#4b3a35');o.addColorStop(1,'#ffcf7a');f.strokeStyle=o;f.lineWidth=2.2*S;f.beginPath();f.moveTo(bx,by);f.lineTo(x,y);f.stroke()}
@@ -90,7 +90,7 @@ function measure(){W=el.clientWidth;H=el.clientHeight;small=innerWidth<860;q=Mat
  const cs=getComputedStyle(el);hz=H*parseFloat(cs.getPropertyValue('--hz'))/100;tb=H*parseFloat(cs.getPropertyValue('--tb'))/100;
  stars=Array.from({length:small?60:130},()=>({x:rnd(W),y:rnd(H*.5),r:rnd(.7,1.9),a:rnd(.25,.85),f:rnd(.6,2.4)}));shore=Array.from({length:small?18:44},()=>({x:rnd(W),r:rnd(1,2.4),f:rnd(.4,2)}));
  const o=el.getBoundingClientRect(),r=treat.getBoundingClientRect(),X=r.left-o.left,Y=r.top-o.top,w=r.width,h=r.height;
- tips=STICKS.map(([x,y,t])=>{const bx=X+x*w,by=Y+y*h,L=w*.33;return[bx,by,bx+Math.sin(t)*L,by-Math.cos(t)*L]});
+ tips=STICKS.map(([x,y,t])=>{const bx=X+x*w,by=Y+y*h,L=w*.3;return[bx,by,bx+Math.sin(t)*L,by-Math.cos(t)*L]});
  edge=[];if(day){const year=$('h1 span'),b=year.getBoundingClientRect(),c=document.createElement('canvas'),k=c.getContext('2d',{willReadFrequently:true}),s=getComputedStyle(year),range=document.createRange();range.selectNodeContents(year);const t=range.getBoundingClientRect();c.width=Math.ceil(t.width);c.height=Math.ceil(b.height);k.font=`${s.fontSize} ${s.fontFamily}`;k.letterSpacing=s.letterSpacing;const m=k.measureText('2027');k.fillText('2027',0,(c.height+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2);
   const D=k.getImageData(0,0,c.width,c.height).data,at=(x,y)=>D[(y*c.width+x)*4+3]>120;for(let y=2;y<c.height-2;y+=2)for(let x=2;x<c.width-2;x+=2)if(at(x,y)&&!(at(x-2,y)&&at(x+2,y)&&at(x,y-2)&&at(x,y+2)))edge.push([t.left-o.left+x,b.top-o.top+y])}}
 let cut=1,slow=0;

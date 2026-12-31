@@ -16,19 +16,18 @@ linear-gradient(#1C0719,#360D2B 30%,#641C3C 50%,#A84452 62%,#EC9A6C var(--hz))}
 .nysay .go{justify-content:center;margin-top:16px;gap:10px}
 .nysay .go .add{background:#FFF3DC;color:var(--berry)}
 .nysay .again{padding:0 16px;color:#FFF3DC;text-shadow:0 1px 8px #1c0719}
-.nytreat{position:absolute;z-index:1;left:50%;bottom:2.5%;height:32svh;aspect-ratio:760/1105;translate:-50% 0;pointer-events:none}
+.nytreat{position:absolute;z-index:1;left:50%;bottom:2.5%;width:min(76vw,36svh);aspect-ratio:1000/617;translate:-50% 0;pointer-events:none}
 .nytreat img{width:100%;height:100%;filter:brightness(.88) saturate(1.05) drop-shadow(0 10px 8px #4a1a0c66)}
 .nytreat .lit{position:absolute;inset:0;filter:brightness(1.4) sepia(.25);opacity:0}
 .nyear .nyfront{z-index:3}
 .nyflash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 35%,#fffaf0,#ffd98ae6 40%,#ffb06a00);opacity:0}
 .nyflash.on{animation:nyflash 1.3s ease-out}@keyframes nyflash{8%{opacity:1}}
-@media(max-width:380px){.nywish{font-size:16px;margin-top:8px}.nysay .go{margin-top:10px;gap:2px}.nysay .go>*{white-space:nowrap;padding:0 18px}.nysay .go .again{padding:0 10px}.nytreat{height:28svh}}
-@media(min-height:800px) and (max-width:859px){.nytreat{height:36svh}}
+@media(max-width:380px){.nywish{font-size:16px;margin-top:8px}.nysay .go{margin-top:10px;gap:2px}.nysay .go>*{white-space:nowrap;padding:0 18px}.nysay .go .again{padding:0 10px}}
 @media(min-width:860px){
 .nyear{--hz:69%;--tb:84%}
 .nysay{position:absolute;left:5vw;top:calc(var(--tb) - 3.5svh);translate:0 -100%;width:50vw;padding:0;text-align:left}
 .nysay h1{font-size:min(6.6vw,10svh)}.nysay h1 span{font-size:min(16vw,25svh)}.nyear:not(.nyday) h1{font-size:min(6vw,10svh);margin:0}
 .nywish{margin:14px 0 0;font-size:23px}.nycount{font-size:18px;margin-top:12px;justify-content:flex-start;gap:22px}.nycount b{font-size:min(9vw,15svh)}.nysay .go{justify-content:flex-start;margin-top:20px}
-.nytreat{left:auto;right:7vw;bottom:5%;height:min(72svh,52vw);translate:none}
+.nytreat{left:auto;right:4.5vw;bottom:4.5%;width:min(40vw,72svh);translate:none}
 }
 @media(min-width:1500px){.nysay{left:calc((100% - 1400px)/2);width:760px}.nytreat{right:calc((100% - 1300px)/2)}}
