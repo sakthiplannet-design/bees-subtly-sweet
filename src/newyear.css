@@ -8,24 +8,27 @@ linear-gradient(#1C0719,#360D2B 30%,#641C3C 50%,#A84452 62%,#EC9A6C var(--hz))}
 .nysay{position:relative;z-index:2;padding:122px 20px 0;text-align:center}
 .nysay h1{font-size:min(11.8vw,64px);line-height:1;white-space:nowrap;letter-spacing:-.01em;text-shadow:0 2px 18px #1c0719b0}
 .nysay h1 span{display:block;font-size:min(35vw,24svh,190px);line-height:.98;letter-spacing:.01em;color:#FFDF9B;text-shadow:0 0 3px #fff6dc,0 0 26px #ff9f4acc,0 0 70px #ff7b3a88}
-.nyday h1{font-size:min(19.5vw,17svh,120px);line-height:.92;color:#FFE7B4;text-shadow:0 0 26px #ff9f4a88,0 2px 18px #1c0719b0}
+.nyear:not(.nyday) h1{white-space:normal;font-size:min(11.8vw,60px);max-width:8em;margin:auto}
 .nywish{max-width:21em;margin:12px auto 0;font-size:18px;line-height:1.38;text-wrap:balance;text-shadow:0 0 2px #1c0719,0 1px 6px #1c0719,0 0 16px #1c0719}
-.nycount{margin-top:8px;font-weight:600;color:#FFDF9B;font-variant-numeric:tabular-nums;text-shadow:0 0 2px #1c0719,0 1px 6px #1c0719,0 0 16px #1c0719}
+.nycount{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:15px;line-height:1.2;text-shadow:0 0 2px #1c0719,0 1px 6px #1c0719}
+.nycount b{display:block;min-width:1.24em;font:400 min(19vw,11svh,96px)/1 Gloock,Georgia,serif;color:#FFDF9B;text-align:center;text-shadow:0 0 3px #fff6dc,0 0 26px #ff9f4acc,0 0 70px #ff7b3a88}
+.nycount span{text-align:center}.soon span:last-child b{animation:hit .9s infinite}
 .nysay .go{justify-content:center;margin-top:16px;gap:10px}
 .nysay .go .add{background:#FFF3DC;color:var(--berry)}
 .nysay .again{padding:0 16px;color:#FFF3DC;text-shadow:0 1px 8px #1c0719}
-.nytreat{position:absolute;z-index:1;left:50%;bottom:2.5%;width:min(52vw,27svh);translate:-50% 0;pointer-events:none}
-.nytreat img{width:100%;filter:brightness(.88) saturate(1.05) drop-shadow(0 10px 8px #4a1a0c66)}
+.nytreat{position:absolute;z-index:1;left:50%;bottom:2.5%;height:32svh;aspect-ratio:760/1105;translate:-50% 0;pointer-events:none}
+.nytreat img{width:100%;height:100%;filter:brightness(.88) saturate(1.05) drop-shadow(0 10px 8px #4a1a0c66)}
 .nytreat .lit{position:absolute;inset:0;filter:brightness(1.4) sepia(.25);opacity:0}
 .nyear .nyfront{z-index:3}
 .nyflash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 35%,#fffaf0,#ffd98ae6 40%,#ffb06a00);opacity:0}
 .nyflash.on{animation:nyflash 1.3s ease-out}@keyframes nyflash{8%{opacity:1}}
-@media(max-width:380px){.nywish{font-size:16px;margin-top:8px}.nysay .go{margin-top:10px;gap:2px}.nysay .go>*{white-space:nowrap;padding:0 18px}.nysay .go .again{padding:0 10px}}
+@media(max-width:380px){.nywish{font-size:16px;margin-top:8px}.nysay .go{margin-top:10px;gap:2px}.nysay .go>*{white-space:nowrap;padding:0 18px}.nysay .go .again{padding:0 10px}.nytreat{height:28svh}}
+@media(min-height:800px) and (max-width:859px){.nytreat{height:36svh}}
 @media(min-width:860px){
 .nyear{--hz:69%;--tb:84%}
 .nysay{position:absolute;left:5vw;top:calc(var(--tb) - 3.5svh);translate:0 -100%;width:50vw;padding:0;text-align:left}
-.nysay h1{font-size:min(6.6vw,10svh)}.nysay h1 span{font-size:min(16vw,25svh)}.nyday h1{font-size:min(10.4vw,22svh)}
-.nywish{margin:14px 0 0;font-size:23px}.nycount{font-size:19px;margin-top:12px}.nysay .go{justify-content:flex-start;margin-top:20px}
-.nytreat{left:auto;right:7vw;bottom:5%;width:min(32vw,54svh);translate:none}
+.nysay h1{font-size:min(6.6vw,10svh)}.nysay h1 span{font-size:min(16vw,25svh)}.nyear:not(.nyday) h1{font-size:min(6vw,10svh);margin:0}
+.nywish{margin:14px 0 0;font-size:23px}.nycount{font-size:18px;margin-top:12px;justify-content:flex-start;gap:22px}.nycount b{font-size:min(9vw,15svh)}.nysay .go{justify-content:flex-start;margin-top:20px}
+.nytreat{left:auto;right:7vw;bottom:5%;height:min(72svh,52vw);translate:none}
 }
 @media(min-width:1500px){.nysay{left:calc((100% - 1400px)/2);width:760px}.nytreat{right:calc((100% - 1300px)/2)}}

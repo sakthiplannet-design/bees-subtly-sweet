@@ -1,8 +1,8 @@
 /* New Year homepage. It switches and ends by itself on Chennai time, also on a page that is already open.
    To see another moment, open the site with ?ny=eve, ?ny=midnight, ?ny=day, ?ny=end or ?ny=after. */
 {
-const START=Date.parse('2026-12-31T00:00:00+05:30'); // "Happy New Year 2027" with a countdown
-const MIDNIGHT=Date.parse('2027-01-01T00:00:00+05:30'); // changes to "Happy New Year"
+const START=Date.parse('2026-12-31T00:00:00+05:30'); // only a countdown, no wish yet
+const MIDNIGHT=Date.parse('2027-01-01T00:00:00+05:30'); // changes to "Happy New Year 2027"
 const END=Date.parse('2027-01-02T00:00:00+05:30'); // back to the normal homepage
 
 const seen={eve:MIDNIGHT-5*36e5,midnight:MIDNIGHT-8e3,day:MIDNIGHT+9*36e5,end:END-8e3,after:END+6e4}[new URLSearchParams(location.search).get('ny')];
@@ -11,13 +11,13 @@ if(on()){
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,root=document.documentElement,theme=document.querySelector('meta[name=theme-color]'),oldTheme=theme.content;
 root.classList.add('ny');theme.content='#1C0719';
 document.currentScript.insertAdjacentHTML('afterend',`<section class="nyear" id="newyear" aria-labelledby="nytitle"><canvas class="nysky" aria-hidden="true"></canvas>
-<div class="nysay"><h1 id="nytitle">Happy New Year <span>2027</span></h1>
+<div class="nysay"><h1 id="nytitle">The New Year is almost here</h1>
+<p class="nycount" role="timer" aria-label="Time left until midnight in Chennai"><span><b></b>hours</span><span><b></b>minutes</span><span><b></b>seconds</span></p>
 <p class="nywish">Celebrate this New Year and all the festive occasions with something subtly sweet.</p>
-<p class="nycount" role="timer">Midnight in Chennai in <b></b></p>
 <p class="go"><a class="add" href="#menu">See the menu</a><button class="again" type="button">Light a firework</button></p></div>
-<div class="nytreat"><img src="img/m-dark.webp" width="800" height="547" alt="Dark chocolate cheesecake with three lit sparklers"><img class="lit" src="img/m-dark.webp" width="800" height="547" alt=""></div>
+<div class="nytreat"><img src="img/newyear-cake.webp" width="760" height="1105" alt="Two-tier New Year cake with pink roses, gold leaf and three lit sparklers"><img class="lit" src="img/newyear-cake.webp" width="760" height="1105" alt=""></div>
 <canvas class="nyfront" aria-hidden="true"></canvas><div class="nyflash" aria-hidden="true"></div></section>`);
-const el=document.getElementById('newyear'),$=s=>el.querySelector(s),sky=$('.nysky'),front=$('.nyfront'),lit=$('.lit'),treat=$('.nytreat'),count=$('.nycount'),year=$('h1 span');
+const el=document.getElementById('newyear'),$=s=>el.querySelector(s),sky=$('.nysky'),front=$('.nyfront'),lit=$('.lit'),treat=$('.nytreat'),count=$('.nycount');
 const g=sky.getContext('2d'),f=front.getContext('2d'),film=document.createElement('canvas'),fx=film.getContext('2d');
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 let W=0,H=0,q=1,hz=0,tb=0,small=true,day=false,gone=false,T=0;
@@ -70,16 +70,16 @@ function party(dt){const n=small?34:70;while(foil.length<n)foil.push(scrap(rnd(-
  foil=foil.filter(c=>!c.dead);
  for(const b of bits){b.y+=b.v*dt;b.a+=b.s*dt;if(b.y>tb+40){b.y=-50;b.x=rnd(W);b.i=pick(pics)}if(!b.i.naturalWidth)continue;g.save();g.globalAlpha=Math.min(1,Math.max(0,(tb+30-b.y)/60));g.translate(b.x,b.y);g.rotate(b.a);g.drawImage(b.i,-b.r/2,-b.r/2,b.r,b.r*b.i.naturalHeight/b.i.naturalWidth);g.restore()}}
 
-/* ---------- sparklers on the cheesecake, and sparks along the edges of 2027 ---------- */
+/* ---------- sparklers on the cake, and after midnight sparks along the edges of 2027 ---------- */
 let sparks=[],edge=[],tips=[];
-const STICKS=[[.25,.27,-.07],[.46,.37,.02],[.67,.47,.1]];
+const STICKS=[[.665,.262,.02],[.725,.25,.17],[.785,.262,.34]];
 function spark(x,y,v,l,r=1.3,up=0){const a=rnd(TAU),m=v*Math.sqrt(rnd(.12,1));sparks.push({x,y,vx:Math.cos(a)*m,vy:Math.sin(a)*m-up,t:0,l:l*rnd(.5,1),r,fork:Math.random()<.22})}
 function twinkle(dt){f.setTransform(q,0,0,q,0,0);f.clearRect(0,0,W,H);const S=small?.75:1.1;
  for(const[bx,by,x,y]of tips){const o=f.createLinearGradient(bx,by,x,y);o.addColorStop(0,'#8d8078');o.addColorStop(.45,'#cbbfb2');o.addColorStop(.6,'#4b3a35');o.addColorStop(1,'#ffcf7a');f.strokeStyle=o;f.lineWidth=2.2*S;f.beginPath();f.moveTo(bx,by);f.lineTo(x,y);f.stroke()}
  f.globalCompositeOperation='lighter';
  for(const[,,x,y]of tips){const n=dt*(small?170:260);for(let i=0;i<n;i++)if(Math.random()<n-i)spark(x,y,rnd(170,430)*S,.42);
   ball(f,x,y,58*S*rnd(.88,1.12),'255,176,84',.55);ball(f,x,y,15*S,'255,252,240',1)}
- if(!day&&edge.length)for(let i=0;i<(small?2:4);i++)if(Math.random()<dt*55){const[x,y]=pick(edge);spark(x,y,95,.6,1.1,10);ball(f,x,y,9,'255,240,205',.9)}
+ if(edge.length)for(let i=0;i<(small?2:4);i++)if(Math.random()<dt*55){const[x,y]=pick(edge);spark(x,y,95,.6,1.1,10);ball(f,x,y,9,'255,240,205',.9)}
  f.lineCap='round';const lots=[];
  for(const s of sparks){s.t+=dt;const d=Math.exp(-(s.drag||3.6)*dt);s.vx*=d;s.vy=s.vy*d+(s.g||190)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const u=s.t/s.l;if(u>=1)continue;
   if(s.fork&&u>.5){s.fork=false;for(let i=0;i<3;i++)lots.push({x:s.x,y:s.y,vx:s.vx*.4+rnd(-60,60),vy:s.vy*.4+rnd(-60,60),t:0,l:.16,r:.9})}
@@ -89,31 +89,32 @@ function twinkle(dt){f.setTransform(q,0,0,q,0,0);f.clearRect(0,0,W,H);const S=sm
 function measure(){W=el.clientWidth;H=el.clientHeight;small=innerWidth<860;q=Math.min(devicePixelRatio||1,small?1.75:1.5)*cut;for(const c of[sky,front,film]){c.width=W*q;c.height=H*q}fx.setTransform(q,0,0,q,0,0);
  const cs=getComputedStyle(el);hz=H*parseFloat(cs.getPropertyValue('--hz'))/100;tb=H*parseFloat(cs.getPropertyValue('--tb'))/100;
  stars=Array.from({length:small?60:130},()=>({x:rnd(W),y:rnd(H*.5),r:rnd(.7,1.9),a:rnd(.25,.85),f:rnd(.6,2.4)}));shore=Array.from({length:small?18:44},()=>({x:rnd(W),r:rnd(1,2.4),f:rnd(.4,2)}));
- const o=el.getBoundingClientRect(),r=treat.getBoundingClientRect(),X=r.left-o.left,Y=r.top-o.top,w=r.width,h=w*547/800;
- tips=STICKS.map(([x,y,t])=>{const bx=X+x*w,by=Y+y*h,L=w*.4;return[bx,by,bx+Math.sin(t)*L,by-Math.cos(t)*L]});
- edge=[];if(!day){const b=year.getBoundingClientRect(),c=document.createElement('canvas'),k=c.getContext('2d',{willReadFrequently:true}),s=getComputedStyle(year),range=document.createRange();range.selectNodeContents(year);const t=range.getBoundingClientRect();c.width=Math.ceil(t.width);c.height=Math.ceil(b.height);k.font=`${s.fontSize} ${s.fontFamily}`;k.letterSpacing=s.letterSpacing;const m=k.measureText('2027');k.fillText('2027',0,(c.height+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2);
+ const o=el.getBoundingClientRect(),r=treat.getBoundingClientRect(),X=r.left-o.left,Y=r.top-o.top,w=r.width,h=r.height;
+ tips=STICKS.map(([x,y,t])=>{const bx=X+x*w,by=Y+y*h,L=w*.33;return[bx,by,bx+Math.sin(t)*L,by-Math.cos(t)*L]});
+ edge=[];if(day){const year=$('h1 span'),b=year.getBoundingClientRect(),c=document.createElement('canvas'),k=c.getContext('2d',{willReadFrequently:true}),s=getComputedStyle(year),range=document.createRange();range.selectNodeContents(year);const t=range.getBoundingClientRect();c.width=Math.ceil(t.width);c.height=Math.ceil(b.height);k.font=`${s.fontSize} ${s.fontFamily}`;k.letterSpacing=s.letterSpacing;const m=k.measureText('2027');k.fillText('2027',0,(c.height+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2);
   const D=k.getImageData(0,0,c.width,c.height).data,at=(x,y)=>D[(y*c.width+x)*4+3]>120;for(let y=2;y<c.height-2;y+=2)for(let x=2;x<c.width-2;x+=2)if(at(x,y)&&!(at(x-2,y)&&at(x+2,y)&&at(x,y-2)&&at(x,y+2)))edge.push([t.left-o.left+x,b.top-o.top+y])}}
 let cut=1,slow=0;
 
 /* ---------- the switch at midnight and the end ---------- */
-function newDay(live){if(live&&!calm){for(let i=0;i<(small?420:800)&&edge.length;i++){const[x,y]=pick(edge);spark(x,y,rnd(120,620),2.1,1.7,60);const s=sparks.at(-1);s.drag=1.7;s.g=150;s.fork=false}
+function newDay(live){
+ day=true;el.classList.add('nyday');count.remove();$('h1').innerHTML='Happy New Year <span>2027</span>';for(const i of pics)i.src=`img/f-${i.dataset.n}.webp`;
+ measure();if(live&&!calm){for(let i=0;i<(small?420:800)&&edge.length;i++){const[x,y]=pick(edge);spark(x,y,rnd(120,620),2.1,1.7,60);const s=sparks.at(-1);s.drag=1.7;s.g=150;s.fork=false}
   $('.nyflash').classList.add('on');finale=11;next=0}
- day=true;el.classList.add('nyday');year.remove();count.remove();$('h1').innerHTML='Happy <br>New Year';for(const i of pics)i.src=`img/f-${i.dataset.n}.webp`;
- measure();if(live&&!calm)for(let i=0;i<(small?90:190);i++)foil.push(scrap(rnd(-H*.5,H*.1)));if(calm)picture()}
+ if(live&&!calm)for(let i=0;i<(small?90:190);i++)foil.push(scrap(rnd(-H*.5,H*.1)));if(calm)picture()}
 function finish(){gone=true;clearInterval(clock);el.remove();root.classList.remove('ny');theme.content=oldTheme}
 function check(){const t=now();if(t>=END)return finish();if(t>=MIDNIGHT){if(!day)newDay(t-MIDNIGHT<5e3);return}
- const s=Math.ceil((MIDNIGHT-t)/1e3);count.lastElementChild.textContent=[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':')}
+ const s=Math.ceil((MIDNIGHT-t)/1e3);[s/3600,s/60%60,s%60].forEach((n,i)=>{count.children[i].firstChild.textContent=String(n|0).padStart(2,'0')});count.classList.toggle('soon',s<=10)}
 /* for people who ask for less motion: one still picture instead of the animation */
 function picture(){shells=[];bursts=[];smoke=[];sparks=[];fx.clearRect(0,0,W,H);open(W*.2,H*.13);open(W*.8,H*.2);open(W*.55,H*.09);for(let i=0;i<48;i++)fly(1/60);foil=[];for(let i=0;i<24;i++)foil.push(scrap(rnd(tb)));for(let i=0;i<20;i++)twinkle(1/60);paint(0);lit.style.opacity=.3}
 
 let last=0,near=true;
 function frame(t){if(gone)return;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1e3);last=t;if(!near||!dt)return;T+=dt;
  slow=slow*.95+dt*.05;if(T>2&&slow>.03&&cut>.55){cut*=.75;slow=0;measure()}
- finale=Math.max(0,finale-dt);if((next-=dt)<0){shell();if(day&&Math.random()<.3)shell();next=finale?rnd(.12,.34):day?rnd(.5,1.2):rnd(.6,1.4)}
+ finale=Math.max(0,finale-dt);if((next-=dt)<0){shell();if(day&&Math.random()<.3)shell();next=finale?rnd(.12,.34):day?rnd(.5,1.2):rnd(2.2,4.5)}
  glow*=Math.exp(-dt*3.2);lit.style.opacity=Math.min(.8,.16+glow*.6+rnd(.07));fly(dt);paint(dt);twinkle(dt)}
 const clock=setInterval(check,250);check();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!gone)check()});
-const go=()=>{if(gone)return;measure();if(calm)return picture();shell(W*.24,H*.14);shell(W*.8,H*.2);requestAnimationFrame(t=>{last=t;frame(t)});new IntersectionObserver(([e])=>{near=e.isIntersecting}).observe(el)};
+const go=()=>{if(gone)return;measure();if(calm)return picture();if(day){shell(W*.24,H*.14);shell(W*.8,H*.2)}requestAnimationFrame(t=>{last=t;frame(t)});new IntersectionObserver(([e])=>{near=e.isIntersecting}).observe(el)};
 (document.fonts?.load?document.fonts.load('40px Gloock','2027').catch(()=>{}):Promise.resolve()).then(go);
 let ow=innerWidth,oh=innerHeight;addEventListener('resize',()=>{if(gone||innerWidth===ow&&Math.abs(innerHeight-oh)<130)return;ow=innerWidth;oh=innerHeight;measure();if(calm)picture()});
 $('.again').hidden=calm;$('.again').onclick=e=>{e.stopPropagation();shell()};
